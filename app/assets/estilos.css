@@ -1,0 +1,81 @@
+/* PREVERIX · estilos sin frameworks */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: #1f2933; background: #f5f7f8; font-size: 15px; line-height: 1.45; }
+.barra { display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: #12343b; }
+.barra .marca { color: #fff; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
+.barra nav a { color: #c9dfe2; text-decoration: none; margin-right: 18px; padding: 4px 0; }
+.barra nav a.activa, .barra nav a:hover { color: #fff; border-bottom: 2px solid #e0a43a; }
+main { max-width: 1150px; margin: 0 auto; padding: 22px 28px 40px; }
+h1 { font-size: 1.55rem; margin: 6px 0 14px; }
+h2 { font-size: 1.2rem; margin: 22px 0 10px; }
+h3 { font-size: 1.05rem; margin: 16px 0 6px; color: #12343b; }
+h4 { font-size: .95rem; margin: 10px 0 6px; color: #52606d; }
+footer { text-align: center; color: #7b8794; font-size: .8rem; padding: 20px; }
+a { color: #1d6f7a; }
+
+.bloque { background: #fff; border: 1px solid #e1e6ea; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+.tarjeta { border: 1px solid #e1e6ea; border-radius: 6px; padding: 10px 14px; margin: 8px 0; background: #fcfdfd; }
+.tarjeta header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tarjeta p { margin: 6px 0; }
+.codigo { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; background: #eef2f4; padding: 1px 6px; border-radius: 4px; }
+.ayuda { color: #52606d; }
+.vacio { color: #7b8794; font-style: italic; }
+.sin-dato { color: #8a4b08; font-weight: 600; }
+.advertencia { display: inline-block; margin-left: 6px; color: #8a4b08; background: #fff4e0; padding: 0 6px; border-radius: 4px; font-size: .85rem; }
+
+/* Etiquetas de origen (INV-8) */
+.simulado { background: #fde8e8; color: #9b1c1c; border: 1px solid #f5b5b5; border-radius: 4px; padding: 0 6px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.real { background: #e6f4ea; color: #1e6b37; border: 1px solid #a8d5b5; border-radius: 4px; padding: 0 6px; font-size: .78rem; font-weight: 700; }
+
+/* Insignias de evidencia (INV-5) */
+.insignia { display: inline-block; border-radius: 12px; padding: 1px 10px; font-size: .8rem; font-weight: 600; border: 1px solid transparent; margin: 2px 2px 2px 0; }
+.ev-confirmado  { background: #1e6b37; color: #fff; }
+.ev-corroborado { background: #2f855a; color: #fff; }
+.ev-declarado   { background: #e3effd; color: #1a4e8a; border-color: #9cc3f0; }
+.ev-tercero     { background: #eef0f3; color: #3e4c59; border-color: #c4ccd5; }
+.ev-validado    { background: #f0e7fb; color: #5b2a91; border-color: #cdb4ef; }
+.ev-conflicto   { background: #fff4e0; color: #8a4b08; border-color: #f0c27a; }
+.ev-sin         { background: #fff; color: #7b8794; border: 1px dashed #c4ccd5; }
+/* «Sugerido por PREVERIX»: punteado, cursiva, sin relleno → nunca parece un hecho */
+.ev-sugerido    { background: repeating-linear-gradient(45deg, #fff, #fff 6px, #f3f0ff 6px, #f3f0ff 12px); color: #5b21b6; border: 2px dashed #8b5cf6; font-style: italic; }
+.es-sugerido    { font-style: italic; color: #4c1d95; }
+
+.vg-vigente   { background: #e6f4ea; color: #1e6b37; border-color: #a8d5b5; }
+.vg-pendiente { background: #fffbea; color: #8a6d0b; border-color: #f0dc82; }
+.vg-historico { background: #e4e7eb; color: #52606d; border-color: #9aa5b1; text-decoration: line-through; }
+
+.claims { list-style: none; padding: 0; margin: 6px 0 0; }
+.claims li { padding: 6px 8px; border-left: 4px solid #1e6b37; background: #f8faf9; margin-bottom: 6px; border-radius: 0 4px 4px 0; }
+.claims li.es-sugerido { border-left: 4px dashed #8b5cf6; background: #faf8ff; }
+
+/* Formularios */
+.formulario { display: grid; gap: 12px; max-width: 720px; background: #fff; padding: 18px; border: 1px solid #e1e6ea; border-radius: 8px; }
+.formulario label { display: grid; gap: 4px; font-weight: 600; }
+input[type=text], textarea, select { font: inherit; padding: 7px 9px; border: 1px solid #c4ccd5; border-radius: 5px; background: #fff; width: 100%; }
+.con-error input, .con-error textarea, .con-error select { border: 2px solid #c81e1e; background: #fff5f5; }
+.error-campo { color: #c81e1e; font-weight: 600; }
+button, .boton { display: inline-block; font: inherit; font-weight: 600; background: #1d6f7a; color: #fff; border: 0; border-radius: 5px; padding: 8px 16px; cursor: pointer; text-decoration: none; }
+button.secundario, .boton.secundario { background: #e4e7eb; color: #1f2933; }
+.fijos { border: 1px dashed #c4ccd5; border-radius: 6px; color: #52606d; }
+.cerrar { margin-top: 18px; }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; background: #fff; padding: 12px; border: 1px solid #e1e6ea; border-radius: 8px; margin-bottom: 12px; }
+.filtros label { display: grid; gap: 3px; font-size: .85rem; font-weight: 600; }
+.filtros select { width: auto; min-width: 150px; }
+.leyenda { font-size: .88rem; }
+
+.aviso { padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+.aviso.ok { background: #e6f4ea; color: #1e6b37; border: 1px solid #a8d5b5; }
+.aviso.error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f5b5b5; }
+.aviso ul { margin: 6px 0 0; }
+
+/* Tablas */
+.tabla { width: 100%; border-collapse: collapse; background: #fff; margin: 8px 0 14px; }
+.tabla th, .tabla td { border: 1px solid #e1e6ea; padding: 7px 9px; text-align: left; vertical-align: top; }
+.tabla thead th { background: #eef2f4; font-size: .85rem; }
+.tabla.datos th { width: 34%; background: #f5f7f8; }
+.titulo-original { font-weight: 700; font-size: 1.05rem; }
+.versiones tr.activa td { background: #f3fbf5; }
+.versiones tr.historica td { background: #f5f5f5; color: #7b8794; }
+.matriz td.critica { background: #fff4e0; }
+.matriz td.no-aplica { background: #eef0f3; color: #7b8794; font-style: italic; }

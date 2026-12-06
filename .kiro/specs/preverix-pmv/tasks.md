@@ -23,11 +23,11 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
   - [ ] 1.2 Crear `.env.example` con las variables: `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `GEMINI_API_KEY`, `N8N_WEBHOOK_URL`, `MCP_DB_USER`, `MCP_DB_PASS`.
     - Sin valores reales; solo nombres de variable con comentario de descripción.
     - _Requisitos: —_
-  - [ ] 1.3 Crear `.gitignore` que excluya `.env`, `*.env`, cualquier archivo `*.key` y directorios de cache generados (`vendor/`, `__pycache__/`).
+  - [x] 1.3 Crear `.gitignore` que excluya `.env`, `*.env`, cualquier archivo `*.key` y directorios de cache generados (`vendor/`, `__pycache__/`).
     - _Requisitos: —_
 
-- [ ] 2. Crear el esquema principal de la base de datos
-  - [ ] 2.1 Crear `db/schema.sql` con las 11 tablas: `organizacion`, `cargo`, `persona`, `vinculo`, `fuente`, `claim`, `expediente`, `celda_matriz`, `accion`, `validacion_usuario`, `rechazo_claim`.
+- [x] 2. Crear el esquema principal de la base de datos
+  - [x] 2.1 Crear `db/schema.sql` con las 11 tablas: `organizacion`, `cargo`, `persona`, `vinculo`, `fuente`, `claim`, `expediente`, `celda_matriz`, `accion`, `validacion_usuario`, `rechazo_claim`.
     - Motor InnoDB, codificación `utf8mb4_unicode_ci` en todas las tablas.
     - Claves foráneas con `REFERENCES` explícito y `ON DELETE RESTRICT`.
     - `claim.id_fuente` con restricción `NOT NULL` y `FOREIGN KEY` (INV-1).
@@ -48,8 +48,8 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
     - **Valida: Propiedad 30**
     - **Valida: Requisito R-16.5**
 
-- [ ] 4. Crear datos de prueba demo
-  - [ ] 4.1 Crear `db/seed_demo.sql`:
+- [x] 4. Crear datos de prueba demo
+  - [x] 4.1 Crear `db/seed_demo.sql`:
     - Una fila en `organizacion` (Minera Las Bambas).
     - Al menos tres cargos con distintas familias y niveles; al menos uno con fuente en inglés (con `titulo_original`, `idioma = 'en'` y `titulo_es`).
     - Dos personas simuladas: `DEMO-001` y `DEMO-002` con `es_simulada = true`.
@@ -58,21 +58,21 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
     - Al menos un claim con `es_historico = true` (versión anterior) y su versión activa con `numero_version` incremental.
     - _Requisitos: R-07, R-10, R-11_
 
-- [ ] 5. Crear capa de conexión PDO
-  - [ ] 5.1 Crear `lib/conexion.php`: función `obtener_conexion()` que devuelve un singleton PDO con `charset=utf8mb4`, `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION`, `PDO::ATTR_EMULATE_PREPARES => false`. Lee credenciales desde variables de entorno.
+- [x] 5. Crear capa de conexión PDO
+  - [x] 5.1 Crear `lib/conexion.php`: función `obtener_conexion()` que devuelve un singleton PDO con `charset=utf8mb4`, `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION`, `PDO::ATTR_EMULATE_PREPARES => false`. Lee credenciales desde variables de entorno.
     - _Requisitos: —_
   - [ ]* 5.2 Escribir prueba de smoke de conexión: instanciar `obtener_conexion()` y ejecutar `SELECT 1` para verificar que la conexión funciona y el modo excepción está activo.
     - **Valida: infraestructura base**
 
-- [ ] 6. Punto de control — infraestructura
+- [x] 6. Punto de control — infraestructura
   - Verificar que `db/schema.sql` carga sin errores en MySQL, que las FK están activas y que el smoke test de conexión pasa. Consultar al usuario si surgen dudas antes de continuar.
 
 ---
 
 ### Grupo 2 — Componente Ficha
 
-- [ ] 7. Crear la lógica de negocio del expediente
-  - [ ] 7.1 Crear `lib/expediente-service.php` con dos funciones:
+- [x] 7. Crear la lógica de negocio del expediente
+  - [x] 7.1 Crear `lib/expediente-service.php` con dos funciones:
     - `obtener_expediente_activo()`: consulta con PDO y devuelve el expediente con `estado = 'activo'` o `null`.
     - `guardar_expediente(array $datos)`: valida los cuatro campos obligatorios (`cliente`, `oferta`, `ruta`, `objetivo`); devuelve array de errores si alguno falta (uno por campo ausente); en creación nueva, hace `INSERT` del expediente con `profundidad = 'estándar'`, `modo = 'desde_cero'`, `formato_reporte = 'PDF'` y llama a `generar_celdas_matriz($id_expediente)` en la misma transacción PDO; en actualización, hace `UPDATE` sin modificar `creado_en`.
     - `generar_celdas_matriz(int $id_expediente)`: inserta las 9 celdas de la matriz; marca C1 (Compras de bienes × Jefatura/Superintendencia), C2 (Compras de bienes × Profesional) y C3 (Materiales y almacenes × Jefatura/Superintendencia) con `es_critica = true`; marca Materiales y almacenes × Gerencia con `aplica = false`; todas con `estado_investigacion = 'sin_investigar'`.
@@ -102,15 +102,15 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
     - Respuestas con `Content-Type: application/json`.
     - _Requisitos: R-09.1, R-09.3, R-09.5_
 
-- [ ] 9. Crear la pantalla de la ficha del expediente
-  - [ ] 9.1 Crear `app/ficha-expediente.php`:
+- [x] 9. Crear la pantalla de la ficha del expediente
+  - [x] 9.1 Crear `app/ficha-expediente.php`:
     - Llama al endpoint GET al cargar; si existe expediente activo, carga los datos en modo edición.
     - Formulario con inputs para `cliente`, `oferta`, `ruta` y `objetivo`; campos de solo lectura para `profundidad`, `modo` y `formato_reporte`.
     - Al enviar, llama al endpoint POST; muestra errores campo a campo si la respuesta incluye `errores`.
     - Muestra mensaje de confirmación visible tras guardado exitoso.
     - _Requisitos: R-09.1, R-09.3, R-09.5, R-17.1_
 
-- [ ] 10. Punto de control — Componente Ficha
+- [x] 10. Punto de control — Componente Ficha
   - Verificar que crear un expediente genera exactamente 9 celdas, que las celdas críticas tienen `es_critica = true`, y que intentar guardar con campos vacíos devuelve un error por cada campo ausente. Consultar al usuario si surgen dudas.
 
 ---
@@ -134,7 +134,7 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
     - **Valida: Requisitos R-07.1, R-07.2, R-07.3**
 
 - [ ] 12. Crear el servicio central de claims
-  - [ ] 12.1 Crear `lib/claim-service.php` con las siguientes funciones:
+  - [x] 12.1 Crear `lib/claim-service.php` con las siguientes funciones:
     - `asignar_estado_evidencia(int $id_fuente, bool $tiene_fuente_oficial, bool $generado_por_ia, int $fuentes_independientes, bool $declarado_por_profesional, bool $fuente_externa, bool $titulos_en_conflicto): string` — implementa la tabla de asignación del diseño; rechaza en la capa de aplicación cualquier intento de asignar `'Validado por el usuario'` lanzando excepción.
     - `calcular_vigencia(?string $fecha_dato, string $fecha_consulta_actual, bool $tiene_fuente_oficial): string` — implementa la función pseudocódigo del diseño: devuelve `'Vigencia pendiente'` si `fecha_dato` es nula, inválida o más antigua de 365 días; devuelve `'Vigente con evidencia'` si ≤ 365 días y hay fuente oficial; devuelve `'Vigencia pendiente'` si ≤ 365 días sin fuente oficial.
     - `versionar_claim(int $id_claim, array $campos_nuevos): bool` — abre transacción PDO; hace `INSERT` del nuevo claim con `numero_version = version_actual + 1` y `es_historico = false`; hace `UPDATE` del claim anterior a `es_historico = true`; `COMMIT` si ambas operan bien; `ROLLBACK` y retorna `false` si cualquiera falla.
@@ -252,8 +252,8 @@ Las tareas marcadas con `*` son opcionales y pueden omitirse para una entrega MV
     - `GET /api/directorio.php?id_expediente={id}`: llama a `obtener_directorio()` y devuelve JSON con cargos agrupados, estado de evidencia, estado de vigencia e indicador `autoridad_compra` por cargo.
     - _Requisitos: R-12.1, R-12.2, R-12.3_
 
-- [ ] 18. Crear la pantalla del directorio
-  - [ ] 18.1 Crear `app/directorio.php`:
+- [x] 18. Crear la pantalla del directorio
+  - [x] 18.1 Crear `app/directorio.php`:
     - Llama al endpoint GET y renderiza la lista agrupada por familia y nivel.
     - Cada cargo muestra su insignia de evidencia (elemento visual exclusivo por estado) y su insignia de vigencia si aplica.
     - Cargos sin claims muestran únicamente la insignia «Sin evidencia», sin insignia de vigencia.

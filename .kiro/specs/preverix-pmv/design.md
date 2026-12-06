@@ -67,6 +67,9 @@ C4Container
 erDiagram
     organizacion {
         int id PK
+        varchar razon_social "NOT NULL — enmienda D3"
+        varchar nombre_comercial "NOT NULL — enmienda D3"
+        varchar dominio_oficial "NOT NULL — enmienda D3"
         varchar nombre_es "NOT NULL — alias en español"
         varchar nombre_en "NULL — alias en inglés"
         varchar tipo "ej. minera"
@@ -75,6 +78,8 @@ erDiagram
 
     cargo {
         int id PK
+        varchar codigo "DEMO-C01 si es simulado — enmienda D3"
+        boolean es_simulado "NOT NULL — enmienda D3"
         int id_organizacion FK
         enum familia "Compras de bienes | Contratos | Materiales y almacenes — NOT NULL"
         enum nivel "Gerencia | Jefatura/Superintendencia | Profesional — NOT NULL"
@@ -98,7 +103,8 @@ erDiagram
     vinculo {
         int id PK
         int id_persona FK
-        int id_cargo FK
+        int id_cargo FK "NULL — persona sin cargo conocido"
+        int id_organizacion FK "NOT NULL — enmienda D3"
         date fecha_inicio "opcional"
         date fecha_fin "opcional"
         boolean es_vigente
@@ -107,7 +113,10 @@ erDiagram
 
     fuente {
         int id PK
-        text url "NOT NULL"
+        varchar codigo "F-OF-01 o DEMO-F01 — enmienda D3"
+        varchar titulo "NOT NULL — enmienda D3"
+        boolean es_simulada "NOT NULL — enmienda D3"
+        text url "NOT NULL si es real; NULL si es simulada — enmienda D3"
         enum tipo "oficial del cliente | tercero | declaracion_propia | otro — NOT NULL"
         date fecha_consulta "DATE NOT NULL — INV-4"
         date fecha_dato "NULL si no se conoce"
@@ -116,7 +125,11 @@ erDiagram
 
     claim {
         int id PK
+        varchar codigo_claim "CL-0001, común a todas las versiones — enmienda D3"
         int id_fuente FK "NOT NULL — INV-1"
+        int id_organizacion FK "NOT NULL — enmienda D3"
+        varchar atributo "NOT NULL — enmienda D3"
+        int id_version_anterior FK "enmienda D3"
         int id_cargo FK "NULL si no refiere a cargo"
         int id_persona FK "NULL si no refiere a persona"
         int id_expediente FK "NOT NULL"
@@ -131,6 +144,7 @@ erDiagram
     expediente {
         int id PK
         text cliente "NOT NULL"
+        varchar pais "NOT NULL — enmienda D3"
         text oferta "NOT NULL"
         text ruta "NOT NULL"
         text objetivo "NOT NULL"
@@ -146,6 +160,8 @@ erDiagram
         int id_expediente FK "NOT NULL"
         enum familia "Compras de bienes | Contratos | Materiales y almacenes — NOT NULL"
         enum nivel "Gerencia | Jefatura/Superintendencia | Profesional — NOT NULL"
+        varchar codigo "C1 | C2 | C3 | NULL — enmienda D3"
+        enum prioridad "alta | media | baja — enmienda D3"
         boolean es_critica "NOT NULL DEFAULT false"
         boolean aplica "NOT NULL DEFAULT true"
         enum estado_investigacion "sin_investigar | en_investigacion | cubierta | vacia | sin_resultados_en_esta_consulta — NOT NULL DEFAULT sin_investigar"
@@ -155,6 +171,8 @@ erDiagram
     accion {
         int id PK
         int id_expediente FK "NOT NULL"
+        int orden "enmienda D3"
+        enum hito "registro | categoría | interlocutor | presentación | evaluación | solicitud de cotización — enmienda D3"
         int id_cargo FK "NULL si no apunta a cargo"
         text descripcion "NOT NULL"
         varchar responsable "NOT NULL"
@@ -261,7 +279,7 @@ flowchart TD
 | Dos fuentes oficiales con títulos distintos para el mismo cargo | `Pendiente o en conflicto` |
 | Sin clasificación suficiente | `Pendiente o en conflicto` |
 
-> El valor `Validado por el usuario` no puede escribirse en `claim.estado_evidencia`. Se reserva exclusivamente para `validacion_usuario`. Una restricción `CHECK` en la capa de aplicación (`lib/claim-service.php`) y un trigger MySQL rechazan cualquier intento de asignación directa.
+> ~~El valor `Validado por el usuario` no puede escribirse en `claim.estado_evidencia`.~~ **Enmienda D3-09:** el ENUM de `claim.estado_evidencia` acepta los siete estados (INV-5) y el trigger que lo impedía se retira. Cuando una afirmación queda «Validado por el usuario», la nota, el autor y la fecha se guardan además en `validacion_usuario`, como registro paralelo (decisión 8 del D0).
 
 **Lógica de cálculo de `estado_vigencia` en `lib/claim-service.php`:**
 
@@ -920,3 +938,26 @@ Los siguientes aspectos no requieren property-based testing y se verifican con s
 | INV-6 | Corrección crea nueva versión; la anterior pasa a histórico | Campo `claim.numero_version INT NOT NULL DEFAULT 1` y `claim.es_historico BOOLEAN NOT NULL DEFAULT false`; UPDATE atómico en transacción PDO en `lib/claim-service.php`; rollback ante cualquier fallo parcial |
 | INV-7 | Instrucciones en texto de fuente se tratan como dato | Prompt de sistema fijo enviado a Gemini prohíbe obedecer instrucciones del texto de entrada; campo `instrucciones_detectadas` en la respuesta JSON de Gemini; validación PHP en `lib/extractor-service.php` descarta cualquier efecto de instrucciones incrustadas; el agente estratega recibe la misma instrucción de sistema |
 | INV-8 | Persona simulada lleva prefijo DEMO-; sin correo ni teléfono personal | Campo `persona.codigo_demo` con validación PHP en `lib/persona-service.php` que exige prefijo `DEMO-` si `es_simulada = true` y longitud ≤ 50; campos `correo` y `telefono_personal` no existen en ninguna tabla del esquema (`db/schema.sql` no los define); smoke test verifica ausencia en `information_schema` |
+
+
+---
+
+## Enmiendas del Día 3
+
+Cambios hechos al construir la base de evidencias y la aplicación núcleo. Cada uno se explica en `docs/bitacora-dia3.md`, bloque D.
+
+| # | Qué decía | Qué dice ahora | Por qué |
+|---|---|---|---|
+| D3-01 | Carpeta `db/` con `schema.sql`, `triggers.sql` y `seed_demo.sql` | Carpeta `database/` con `schema.sql` (incluye triggers) y `seed.sql` | Estructura exigida por el Documento 3 |
+| D3-02 | Credenciales de MySQL en `.env` | `app/config.php` (en `.gitignore`) a partir de `app/config.example.php`; `.env` queda para las claves de API | Documento 3, sección 2 |
+| D3-03 | `organizacion` solo con alias y tipo | + `razon_social`, `nombre_comercial`, `dominio_oficial` | Documento 3, sección 3.2 |
+| D3-04 | `expediente` sin país | + `pais` obligatorio; un solo expediente activo garantizado por índice único | P1 exige cliente, país, oferta y objetivo |
+| D3-05 | `fuente` sin código ni título; `url` siempre obligatoria | + `codigo`, `titulo`, `es_simulada`; `url` obligatoria solo en fuentes reales; `fecha_dato ≤ fecha_consulta` | INV-8 y regla de datos simulados |
+| D3-06 | `cargo` sin código | + `codigo`, `es_simulado`; CHECK: si el idioma no es `es`, la traducción es obligatoria | INV-2 e INV-8 |
+| D3-07 | `vinculo` sin organización | + `id_organizacion`, para que una persona sin cargo siga ligada a la organización | INV-3 |
+| D3-08 | `claim` sin identificador común entre versiones ni atributo | + `codigo_claim`, `atributo`, `id_organizacion`, `id_version_anterior`; índice único de una sola versión activa; triggers que impiden UPDATE del valor y DELETE | INV-6 en la base; P3 muestra atributo por atributo |
+| D3-09 | Trigger que impedía «Validado por el usuario» en `claim` | Se retira; el ENUM acepta los 7 estados | Documento 3 exige que las afirmaciones cubran los siete estados |
+| D3-10 | `estado_vigencia` se recalcula en cada lectura | Se guarda al registrar; el recálculo automático se pospone | Documento 3 pide un campo ENUM con los tres valores |
+| D3-11 | `celda_matriz` sin código ni prioridad; `accion` sin hito | + `codigo`, `prioridad`; + `orden`, `hito` | Sección F del D0 y los seis hitos de R01 |
+| D3-12 | Versionado: INSERT nuevo y luego UPDATE del anterior | Primero se archiva el anterior y luego se inserta el nuevo, en la misma transacción | El índice único de versión activa no admite dos activas a la vez |
+| D3-13 | Pantallas con endpoints `api/` llamados por JavaScript | Pantallas PHP con formularios POST; P3 = `app/detalle.php`, P4 = `app/afirmacion.php`; los endpoints `api/` se crean el Día 4 | Las cuatro pantallas del Día 3 no necesitan API; menos piezas que explicar |

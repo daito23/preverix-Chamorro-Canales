@@ -26,5 +26,36 @@ Un agente estratega propone el plan R01 hacia la primera cotización por la vía
 | ADR-001 — Modelo de evidencias | [docs/adr/ADR-001-modelo-de-evidencias.md](docs/adr/ADR-001-modelo-de-evidencias.md) |
 | ADR-002 — Agente MCP de solo lectura | [docs/adr/ADR-002-agente-mcp-solo-lectura.md](docs/adr/ADR-002-agente-mcp-solo-lectura.md) |
 | Validación | [docs/validacion.md](docs/validacion.md) |
+| Bitácora del Día 3 | [docs/bitacora-dia3.md](docs/bitacora-dia3.md) |
 
 **Stack:** PHP y MySQL sobre XAMPP (HTML, CSS y JavaScript sin frameworks) · API de Gemini con salida JSON estructurada · servidor MCP en Python de solo lectura · n8n para la orquestación · GitHub y diagramas Mermaid.
+
+
+## Instalación (Día 3 · base de evidencias y aplicación núcleo)
+
+Requisitos: XAMPP con Apache y MySQL/MariaDB encendidos.
+
+1. **Clonar el repositorio dentro de `htdocs`:**
+   ```
+   cd C:\xampp\htdocs
+   git clone https://github.com/daito23/preverix-Chamorro-Canales.git
+   ```
+2. **Importar los dos archivos SQL, en este orden** (phpMyAdmin → Importar, o consola):
+   ```
+   C:\xampp\mysql\bin\mysql -u root < database\schema.sql
+   C:\xampp\mysql\bin\mysql -u root < database\seed.sql
+   ```
+   `schema.sql` crea (o vuelve a crear) la base `preverix`. Para volver a los datos iniciales, importe otra vez ambos archivos.
+3. **Copiar la configuración:** copie `app/config.example.php` como `app/config.php` y escriba su usuario y contraseña de MySQL. `app/config.php` está en `.gitignore` y no se sube.
+4. **Abrir la aplicación:** http://localhost/preverix-Chamorro-Canales/app/
+
+| Pantalla | Dirección |
+|---|---|
+| P1 · Ficha de expediente | `app/ficha-expediente.php` |
+| P2 · Directorio | `app/directorio.php` |
+| P3 · Detalle con evidencia | `app/detalle.php?tipo=cargo&id=3` |
+| P4 · Registrar o corregir afirmación | `app/afirmacion.php` |
+
+Las pruebas directas de los invariantes en phpMyAdmin están en [`database/pruebas-invariantes.sql`](database/pruebas-invariantes.sql).
+
+**Datos:** la organización (Minera Las Bambas S.A.) y sus tres fuentes oficiales son reales. Todo cargo, persona o fuente con código `DEMO-` es simulado y se muestra con la etiqueta «Simulado». No hay personas reales en la base.
