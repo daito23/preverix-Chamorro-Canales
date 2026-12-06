@@ -408,6 +408,48 @@ flowchart TD
 
 **Responsabilidad:** Comparar los claims registrados con cada celda de la `celda_matriz` y producir un reporte de cobertura. Actualizar el campo `estado_investigacion` de cada celda en la misma ejecución.
 
+**JSON de entrada del auditor (celdas de la matriz y claims registrados del expediente):**
+
+```json
+{
+  "id_expediente": 1,
+  "fecha_consulta": "2026-12-05",
+  "celdas": [
+    { "id_celda": 1, "familia": "Compras de bienes", "nivel": "Jefatura/Superintendencia", "codigo": "C1", "aplica": true, "es_critica": true, "estado_investigacion": "en_investigacion" },
+    { "id_celda": 2, "familia": "Compras de bienes", "nivel": "Gerencia", "codigo": null, "aplica": true, "es_critica": false, "estado_investigacion": "sin_investigar" },
+    { "id_celda": 3, "familia": "Compras de bienes", "nivel": "Profesional", "codigo": "C2", "aplica": true, "es_critica": true, "estado_investigacion": "en_investigacion" },
+    { "id_celda": 4, "familia": "Contratos", "nivel": "Gerencia", "codigo": null, "aplica": true, "es_critica": false, "estado_investigacion": "sin_investigar" },
+    { "id_celda": 5, "familia": "Contratos", "nivel": "Jefatura/Superintendencia", "codigo": null, "aplica": true, "es_critica": false, "estado_investigacion": "sin_investigar" },
+    { "id_celda": 6, "familia": "Contratos", "nivel": "Profesional", "codigo": null, "aplica": true, "es_critica": false, "estado_investigacion": "sin_investigar" },
+    { "id_celda": 7, "familia": "Materiales y almacenes", "nivel": "Jefatura/Superintendencia", "codigo": "C3", "aplica": true, "es_critica": true, "estado_investigacion": "en_investigacion" },
+    { "id_celda": 8, "familia": "Materiales y almacenes", "nivel": "Profesional", "codigo": null, "aplica": true, "es_critica": false, "estado_investigacion": "sin_investigar" },
+    { "id_celda": 9, "familia": "Materiales y almacenes", "nivel": "Gerencia", "codigo": null, "aplica": false, "es_critica": false, "estado_investigacion": "sin_investigar" }
+  ],
+  "claims": [
+    {
+      "id_claim": "CL-0001",
+      "id_cargo": 3,
+      "familia": "Compras de bienes",
+      "nivel": "Jefatura/Superintendencia",
+      "estado_evidencia": "Reportado por tercero",
+      "estado_vigencia": "Vigencia pendiente",
+      "fecha_dato": "2026-11-10"
+    },
+    {
+      "id_claim": "CL-0002",
+      "id_cargo": 3,
+      "familia": "Compras de bienes",
+      "nivel": "Jefatura/Superintendencia",
+      "estado_evidencia": "Confirmado por el cliente",
+      "estado_vigencia": "Vigente con evidencia",
+      "fecha_dato": "2026-10-20"
+    }
+  ]
+}
+```
+
+> El campo `codigo` identifica las celdas críticas (C1, C2, C3) y es `null` en las demás; `es_critica` marca la prioridad alta. Solo se envían claims con `es_historico = false`.
+
 **JSON de salida del auditor:**
 
 ```json
@@ -461,6 +503,48 @@ para cada celda con aplica = true:
 
 **Responsabilidad:** Leer el expediente y el directorio exclusivamente a través del servidor MCP de solo lectura. Generar el plan R01 con cargo objetivo, canal y siguiente paso, todo respaldado por claims con `estado_vigencia = 'Vigente con evidencia'`. Exportar a PDF con fecha fija.
 
+**JSON de entrada del agente estratega (expediente y directorio obtenidos con las herramientas del servidor MCP de solo lectura):**
+
+```json
+{
+  "id_expediente": 1,
+  "max_pasos": 5,
+  "expediente": {
+    "origen": "mcp_server — herramienta de solo lectura (SELECT sobre expediente)",
+    "cliente": "Minera Las Bambas (Perú), corporativo y operaciones",
+    "oferta": "Rejillas, plataformas y tuberías de FRP / PRFV",
+    "ruta": "R00 → R01",
+    "objetivo": "Conseguir la primera RFQ por la vía oficial del cliente",
+    "estado": "activo"
+  },
+  "directorio": {
+    "origen": "mcp_server — herramienta de solo lectura (SELECT sobre cargo, claim y fuente)",
+    "cargos": [
+      {
+        "id_cargo": 3,
+        "titulo_original": "Jefe de Abastecimiento",
+        "familia": "Compras de bienes",
+        "nivel": "Jefatura/Superintendencia",
+        "autoridad_compra": "pendiente",
+        "ids_claims_respaldo": ["CL-0001", "CL-0002"],
+        "canales": [
+          {
+            "canal": "Portal de proveedores SAP Ariba de Minera Las Bambas",
+            "ids_claims_respaldo": ["CL-0002"]
+          }
+        ]
+      }
+    ],
+    "claims": [
+      { "id_claim": "CL-0001", "estado_evidencia": "Reportado por tercero", "estado_vigencia": "Vigencia pendiente", "fecha_dato": "2026-11-10" },
+      { "id_claim": "CL-0002", "estado_evidencia": "Confirmado por el cliente", "estado_vigencia": "Vigente con evidencia", "fecha_dato": "2026-10-20" }
+    ]
+  }
+}
+```
+
+> El agente no recibe datos por otra vía que las herramientas del servidor MCP, y su salida no puede superar `max_pasos = 5`.
+
 **JSON de salida del agente estratega:**
 
 ```json
@@ -475,9 +559,9 @@ para cada celda con aplica = true:
       "accion": "Registrarse como proveedor en el portal SAP Ariba indicando código de categoría para rejillas y tuberías de FRP",
       "pertinencia": "El cargo coordina compras de materiales no ferrosos, categoría que incluye productos de FRP/PRFV.",
       "confianza": "media",
-      "id_claim_respaldo": "CL-0001",
+      "id_claim_respaldo": "CL-0002",
       "fecha_consulta_claim": "2026-11-15",
-      "estado_evidencia_claim": "Reportado por tercero"
+      "estado_evidencia_claim": "Confirmado por el cliente"
     }
   ],
   "pasos_pendientes": [
@@ -616,15 +700,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-10.4, R-10.5**
 
----
-
 ### Property 16: Versionado atómico de claims
 
 *Para cualquier* claim con `numero_version = V` y `es_historico = false`, después de una corrección exitosa: debe existir un nuevo registro con `numero_version = V + 1` y `es_historico = false`, y el registro anterior debe tener `es_historico = true`. Si cualquiera de las dos operaciones falla, ambos cambios deben revertirse y el claim original debe permanecer inalterado.
 
 **Validates: Requirements R-11.1**
-
----
 
 ### Property 17: Ordenamiento descendente del historial de un claim
 
@@ -632,15 +712,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-11.2, R-11.3**
 
----
-
 ### Property 18: Ordenamiento y agrupación del directorio
 
 *Para cualquier* colección de cargos, la función `obtener_directorio` de `lib/directorio-service.php` debe devolver los grupos en el orden fijo: Compras de bienes → Contratos → Materiales y almacenes, y dentro de cada familia: Gerencia → Jefatura/Superintendencia → Profesional.
 
 **Validates: Requirements R-12.1**
-
----
 
 ### Property 19: Insignia de evidencia por máxima certeza en el directorio
 
@@ -648,15 +724,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-12.2, R-12.5**
 
----
-
 ### Property 20: Prioridad de insignia «Histórico» sobre «Vigencia pendiente»
 
 *Para cualquier* cargo cuyo estado de vigencia consolidado sea «Histórico» y cuya condición de vigencia también cumpla «Vigencia pendiente», el renderizado debe mostrar únicamente la insignia «Histórico» y no mostrar «Vigencia pendiente» simultáneamente.
 
 **Validates: Requirements R-12.3**
-
----
 
 ### Property 21: Conflicto de títulos activa estado «Pendiente o en conflicto»
 
@@ -664,15 +736,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-12.4**
 
----
-
 ### Property 22: Validación de longitud del texto en el extractor
 
 *Para cualquier* texto de longitud entre 1 y 50 000 caracteres, la función del extractor no debe rechazarlo por longitud. *Para cualquier* texto de longitud 0 o mayor a 50 000 caracteres, el extractor debe rechazarlo sin realizar ninguna llamada a la API de Gemini.
 
 **Validates: Requirements R-13.1, R-13.6**
-
----
 
 ### Property 23: Fragmento de origen obligatorio en claims propuestos
 
@@ -680,15 +748,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-13.4**
 
----
-
 ### Property 24: Clasificación exclusiva de celdas en el auditor
 
 *Para cualquier* estado de la base de datos, el auditor debe clasificar cada celda aplicable en exactamente uno de los estados `{cubierta, vacia, pendiente}` y actualizar `celda_matriz.estado_investigacion` con exactamente uno de los cinco valores válidos del ENUM.
 
 **Validates: Requirements R-14.1, R-14.4**
-
----
 
 ### Property 25: Generación de 9 celdas con clasificación correcta al crear el expediente
 
@@ -696,15 +760,11 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-17.2, R-17.3, R-17.4**
 
----
-
 ### Property 26: Respaldo exclusivo con claims vigentes en el plan R01
 
 *Para cualquier* plan R01 generado, todos los pasos con `id_claim_respaldo` no nulo deben apuntar a un claim cuyo `estado_vigencia = 'Vigente con evidencia'`. Si el único respaldo disponible para un paso es un claim con `estado_evidencia = 'Sugerido por PREVERIX'`, el paso debe presentarse con etiqueta de sugerencia no verificada.
 
 **Validates: Requirements R-15.1, R-15.3**
-
----
 
 ### Property 27: Completitud de campos por paso del plan R01
 
@@ -712,23 +772,17 @@ para cada celda con aplica = true:
 
 **Validates: Requirements R-18.2, R-18.4**
 
----
-
 ### Property 28: Ausencia de RFQ, correos o mensajes en la salida del agente
 
 *Para cualquier* salida del agente estratega, la respuesta no debe contener campos ni secciones de tipo `solicitud_cotizacion`, `borrador_correo` o `mensaje_persona`. El plan describe únicamente pasos y canales basados en claims registrados.
 
 **Validates: Requirements R-18.3**
 
----
-
 ### Property 29: Unicidad de validación por autor y claim
 
 *Para cualquier* par `(autor, id_claim)` que ya tenga una fila en `validacion_usuario`, un segundo intento de registrar una validación para el mismo par debe ser rechazado con mensaje de error. La función también debe rechazar cualquier nota con `texto_nota` vacío, mayor a 500 caracteres o sin autor, identificando el campo inválido en el mensaje.
 
 **Validates: Requirements R-16.3, R-16.4**
-
----
 
 ### Property 30: Restricción del valor «Validado por el usuario» en claim.estado_evidencia
 
