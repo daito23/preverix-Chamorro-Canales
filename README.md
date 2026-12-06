@@ -23,8 +23,8 @@ Un agente estratega propone el plan R01 hacia la primera cotización por la vía
 | Requisitos | [.kiro/specs/preverix-pmv/requirements.md](.kiro/specs/preverix-pmv/requirements.md) |
 | Diseño | [.kiro/specs/preverix-pmv/design.md](.kiro/specs/preverix-pmv/design.md) |
 | Tareas | [.kiro/specs/preverix-pmv/tasks.md](.kiro/specs/preverix-pmv/tasks.md) |
-| ADR-001 | Pendiente: aún no existe en `docs/adr/` |
-| ADR-002 | Pendiente: aún no existe en `docs/adr/` |
+| ADR-001 — Modelo de evidencias | [docs/adr/ADR-001-modelo-de-evidencias.md](docs/adr/ADR-001-modelo-de-evidencias.md) |
+| ADR-002 — Agente MCP de solo lectura | [docs/adr/ADR-002-agente-mcp-solo-lectura.md](docs/adr/ADR-002-agente-mcp-solo-lectura.md) |
 | Validación | [docs/validacion.md](docs/validacion.md) |
 
 **Stack:** PHP y MySQL sobre XAMPP (HTML, CSS y JavaScript sin frameworks) · API de Gemini con salida JSON estructurada · servidor MCP en Python de solo lectura · n8n para la orquestación · GitHub y diagramas Mermaid.
