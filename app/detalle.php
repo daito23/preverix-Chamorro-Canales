@@ -115,7 +115,14 @@ encabezado('P3 · Detalle con evidencia · ' . $titulos[$tipo], '');
                     <tr class="<?= $v['es_historico'] ? 'historica' : 'activa' ?>">
                         <td><?= e($codigo) ?> · v<?= (int) $v['numero_version'] ?><br>
                             <small><?= $v['es_historico'] ? 'Histórica' : 'Versión vigente' ?></small></td>
-                        <td class="<?= $v['estado_evidencia'] === 'Sugerido por PREVERIX' ? 'es-sugerido' : '' ?>"><?= e($v['texto']) ?></td>
+                        <td class="<?= $v['estado_evidencia'] === 'Sugerido por PREVERIX' ? 'es-sugerido' : '' ?>">
+                            <?php if (($v['idioma'] ?? null) === 'en'): ?>
+                                <b>Original (en):</b> <?= e($v['texto']) ?><br><b>Traducción (es):</b> <?= e($v['traduccion_es']) ?>
+                            <?php else: ?>
+                                <?= e($v['texto']) ?>
+                            <?php endif; ?>
+                            <?php if (!empty($v['texto_literal'])): ?><br><small>Literal: «<?= e($v['texto_literal']) ?>»</small><?php endif; ?>
+                        </td>
                         <td><?= insignia_evidencia($v['estado_evidencia']) ?><br><?= insignia_vigencia($v['estado_vigencia']) ?></td>
                         <td><?= e($v['fuente_codigo']) ?> · <?= e($v['fuente_titulo']) ?><br>
                             <?php if ($v['fuente_url']): ?>

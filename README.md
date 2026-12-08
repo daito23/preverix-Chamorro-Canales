@@ -27,6 +27,10 @@ Un agente estratega propone el plan R01 hacia la primera cotización por la vía
 | ADR-002 — Agente MCP de solo lectura | [docs/adr/ADR-002-agente-mcp-solo-lectura.md](docs/adr/ADR-002-agente-mcp-solo-lectura.md) |
 | Validación | [docs/validacion.md](docs/validacion.md) |
 | Bitácora del Día 3 | [docs/bitacora-dia3.md](docs/bitacora-dia3.md) |
+| Prompt del extractor v1 | [prompts/extractor_v1.md](prompts/extractor_v1.md) |
+| Pruebas del Día 4 (E1 a E5) | [docs/pruebas-dia4.md](docs/pruebas-dia4.md) |
+| Bitácora del Día 4 | [docs/bitacora-dia4.md](docs/bitacora-dia4.md) |
+| Servidor MCP de solo lectura | [mcp/README.md](mcp/README.md) |
 
 **Stack:** PHP y MySQL sobre XAMPP (HTML, CSS y JavaScript sin frameworks) · API de Gemini con salida JSON estructurada · servidor MCP en Python de solo lectura · n8n para la orquestación · GitHub y diagramas Mermaid.
 

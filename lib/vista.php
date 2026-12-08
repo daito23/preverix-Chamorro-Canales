@@ -2,6 +2,7 @@
 // PREVERIX · Ayudas de presentación: escape, insignias y plantilla común.
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/entorno.php';
 
 const ESTADOS_EVIDENCIA = [
     'Confirmado por el cliente',
@@ -67,6 +68,7 @@ function encabezado(string $titulo, string $activa): void
         'ficha-expediente.php' => 'P1 · Ficha de expediente',
         'directorio.php'       => 'P2 · Directorio',
         'afirmacion.php'       => 'P4 · Registrar afirmación',
+        'extraer.php'          => 'P5 · Extraer afirmaciones',
     ];
     echo "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n";
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
@@ -82,5 +84,5 @@ function encabezado(string $titulo, string $activa): void
 
 function pie(): void
 {
-    echo "</main>\n<footer>PREVERIX PMV · Día 3 · Base de evidencias sin IA · Los registros «Simulado» (DEMO-) son ficticios.</footer>\n</body>\n</html>";
+    echo "</main>\n<footer>PREVERIX PMV · Día 4 · La IA propone, el código decide · Los registros «Simulado» (DEMO-) son ficticios.</footer>\n</body>\n</html>";
 }

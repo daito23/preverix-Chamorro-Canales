@@ -961,3 +961,20 @@ Cambios hechos al construir la base de evidencias y la aplicación núcleo. Cada
 | D3-11 | `celda_matriz` sin código ni prioridad; `accion` sin hito | + `codigo`, `prioridad`; + `orden`, `hito` | Sección F del D0 y los seis hitos de R01 |
 | D3-12 | Versionado: INSERT nuevo y luego UPDATE del anterior | Primero se archiva el anterior y luego se inserta el nuevo, en la misma transacción | El índice único de versión activa no admite dos activas a la vez |
 | D3-13 | Pantallas con endpoints `api/` llamados por JavaScript | Pantallas PHP con formularios POST; P3 = `app/detalle.php`, P4 = `app/afirmacion.php`; los endpoints `api/` se crean el Día 4 | Las cuatro pantallas del Día 3 no necesitan API; menos piezas que explicar |
+
+---
+
+## Enmiendas del Día 4
+
+Cambios hechos al construir el motor de IA. Detalle en `docs/bitacora-dia4.md`.
+
+| # | Qué decía | Qué dice ahora | Por qué |
+|---|---|---|---|
+| D4-01 | No existía registro de ejecuciones del extractor | Tabla `extraccion` (fuente, versión del prompt, proveedor, modelo, texto, respuesta JSON, instrucciones detectadas, propuestas, aceptadas, descartadas, intentos) | Trazabilidad de cada corrida y conteos de `pruebas-dia4.md` |
+| D4-02 | `rechazo_claim` con causa libre | Tabla `descarte` con la regla (`VR-1` a `VR-7`), el motivo y la afirmación propuesta | VR-8: todo descarte guarda la regla que lo rechazó |
+| D4-03 | `claim` sin texto literal ni idioma | + `texto_literal`, `idioma`, `traduccion_es` (CHECK: si el idioma no es `es`, la traducción es obligatoria), `id_extraccion`, `huella` (índice único) | VR-2, INV-2 en afirmaciones (Texto B) y VR-7 reforzada en la base |
+| D4-04 | Trigger INV-6 sobre las columnas del Día 3 | El trigger también protege las columnas nuevas | INV-6 |
+| D4-05 | Tipo de fuente | Sin cambios: `fuente.tipo` ya distinguía oficial del cliente, declaración propia y tercero | VR-4 lo usa tal cual |
+| D4-06 | Pantallas P1 a P4 | + P5 `app/extraer.php` «Extraer afirmaciones» | Documento 4, sección 4 |
+| D4-07 | Agente MCP (ADR-002) sin implementación | `mcp/servidor.py` con `buscar_cargos` y `ver_afirmaciones`, usuario `preverix_mcp` con SELECT únicamente | Documento 4, sección 5 |
+| D4-08 | Familia y nivel de un cargo nuevo elegidos a mano | Si el extractor crea un cargo, `clasificar_cargo()` asigna familia y nivel por palabras clave del título, sin IA | Un cargo exige familia y nivel (NOT NULL) |

@@ -79,3 +79,10 @@ button.secundario, .boton.secundario { background: #e4e7eb; color: #1f2933; }
 .versiones tr.historica td { background: #f5f5f5; color: #7b8794; }
 .matriz td.critica { background: #fff4e0; }
 .matriz td.no-aplica { background: #eef0f3; color: #7b8794; font-style: italic; }
+
+/* Día 4 · extracción */
+.contadores { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.contador { background: #eef2f4; border-radius: 6px; padding: 6px 12px; }
+.contador.ok { background: #e6f4ea; color: #1e6b37; }
+.contador.mal { background: #fde8e8; color: #9b1c1c; }
+details.bloque summary { cursor: pointer; }

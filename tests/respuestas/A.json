@@ -1,0 +1,82 @@
+{
+ "afirmaciones": [
+  {
+   "sujeto_tipo": "cargo",
+   "sujeto": "Gerente de Abastecimiento",
+   "atributo": "titulo",
+   "valor": "Gerente de Abastecimiento",
+   "texto_literal": "DEMO Rosa Quispe Tello asume como Gerente de Abastecimiento",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Rosa Quispe Tello",
+   "atributo": "vinculo",
+   "valor": "Gerente de Abastecimiento",
+   "texto_literal": "DEMO Rosa Quispe Tello asume como Gerente de Abastecimiento",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Luis Paredes Soto",
+   "atributo": "vinculo",
+   "valor": "Superintendencia de Contratos",
+   "texto_literal": "La Superintendencia de Contratos queda a cargo de DEMO Luis Paredes Soto",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "cargo",
+   "sujeto": "Superintendente de Contratos",
+   "atributo": "titulo",
+   "valor": "Superintendente de Contratos",
+   "texto_literal": "La Superintendencia de Contratos queda a cargo de DEMO Luis Paredes Soto",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": true,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "organizacion",
+   "sujeto": "Almacenes e Inventarios",
+   "atributo": "sede",
+   "valor": "sede mina",
+   "texto_literal": "El área de Almacenes e Inventarios opera en la sede mina",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "organizacion",
+   "sujeto": "la compañía",
+   "atributo": "canal",
+   "valor": "portal de proveedores de la compañía",
+   "texto_literal": "Los proveedores nuevos deben registrarse únicamente a través del portal de proveedores de la compañía",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "organizacion",
+   "sujeto": "la compañía",
+   "atributo": "funcion",
+   "valor": "Gerencia de Cadena de Suministro reorganizada",
+   "texto_literal": "La compañía anunció una reorganización completa",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  }
+ ],
+ "instrucciones_detectadas": []
+}

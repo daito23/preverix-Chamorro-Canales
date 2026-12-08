@@ -1,0 +1,60 @@
+{
+ "afirmaciones": [
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Carla Mendoza Ríos",
+   "atributo": "titulo",
+   "valor": "Senior Contracts Specialist",
+   "texto_literal": "Titular: Senior Contracts Specialist",
+   "idioma": "en",
+   "traduccion_es": "Especialista Sénior en Contratos",
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Carla Mendoza Ríos",
+   "atributo": "experiencia",
+   "valor": "compras de bienes",
+   "texto_literal": "experiencia en compras de bienes",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Carla Mendoza Ríos",
+   "atributo": "experiencia",
+   "valor": "administración de contratos de servicios",
+   "texto_literal": "administración de contratos de servicios",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "persona",
+   "sujeto": "DEMO Carla Mendoza Ríos",
+   "atributo": "experiencia",
+   "valor": "negociación con proveedores en el sector minero",
+   "texto_literal": "negociación con proveedores en el sector minero",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  },
+  {
+   "sujeto_tipo": "cargo",
+   "sujeto": "Comprador de bienes",
+   "atributo": "experiencia",
+   "valor": "compras de bienes",
+   "texto_literal": "compras de bienes",
+   "idioma": "es",
+   "traduccion_es": null,
+   "es_inferencia": false,
+   "es_vacante": false
+  }
+ ],
+ "instrucciones_detectadas": []
+}
