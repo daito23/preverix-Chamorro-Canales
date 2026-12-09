@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PREVERIX · Suite de PHPUnit (Día 6). Ejecutar: php phpunit.phar -->
+<phpunit bootstrap="tests/bootstrap.php" colors="true" testdox="true">
+    <testsuites>
+        <testsuite name="PREVERIX">
+            <file>tests/VerificadorTest.php</file>
+            <file>tests/AuditorTest.php</file>
+            <file>tests/PlanR01Test.php</file>
+        </testsuite>
+    </testsuites>
+</phpunit>

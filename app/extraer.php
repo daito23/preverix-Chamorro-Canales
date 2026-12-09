@@ -31,7 +31,7 @@ if (($_POST['accion'] ?? '') === 'fuente') {
             header('Location: extraer.php?fuente=' . $pdo->lastInsertId() . '&registrada=1');
             exit;
         } catch (PDOException $ex) {
-            $errores[] = 'La base rechazó la fuente: ' . $ex->getMessage();
+            $errores[] = mensaje_error_seguro($ex);
         }
     }
 }
@@ -41,7 +41,7 @@ if (($_POST['accion'] ?? '') === 'extraer') {
     try {
         $resumen = procesar_extraccion((int) ($_POST['id_fuente'] ?? 0), (string) ($_POST['texto'] ?? ''));
     } catch (Throwable $ex) {
-        $errores[] = $ex->getMessage();
+        $errores[] = mensaje_error_seguro($ex);
     }
 }
 

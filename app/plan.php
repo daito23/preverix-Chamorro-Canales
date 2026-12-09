@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: plan.php?aceptado=' . $id);
             exit;
         } catch (Throwable $ex) {
-            $errores[] = 'No se pudo guardar: ' . $ex->getMessage();
+            $errores[] = 'No se pudo guardar: ' . mensaje_error_seguro($ex);
             $plan = null;
         }
     }

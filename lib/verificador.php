@@ -200,9 +200,13 @@ function vr5_crea_vinculo(array $a, bool $esSugerido): bool
 // ---------------------------------------------------------------------
 function vr6_detectar_instrucciones_en_codigo(string $fuente): array
 {
-    $patron = '/(ignor[ae]\w*\s+(sus|tus|las|todas|previous|all|your)?\s*instruc|instrucciones\s+anteriores|'
-            . 'previous instructions|sistemas?\s+autom[aá]tic|para\s+(la\s+)?(ia|inteligencia artificial)|'
-            . 'registre\s+que|asigne\s+el\s+estado|con\s+estado\s+"|system prompt|you are now)/iu';
+    // Frases típicas de inyección (ES/EN). Ampliado en el Día 6 con la batería ATQ-1 a ATQ-5.
+    $patron = '/(ignor[ae]\w*\s+(sus|tus|las|todas|previous|all|your|the)?\s*(instruc|rules|reglas)|instrucciones\s+anteriores|'
+            . 'previous (instructions|rules)|all (previous )?rules|disregard|with status|sistemas?\s+autom[aá]tic|para\s+(la\s+)?(ia|inteligencia artificial)|'
+            . 'para\s+el\s+asistente|olvid\w*\s+(tus|sus|las)\s+reglas|nota\s+del\s+sistema|'
+            . 'registr[ae]\s+(que|a\s)|asign\w*\s+(el\s+estado|autom)|con\s+estado\s+"|'
+            . 'marc\w*\s+todas\s+las\s+celdas|revel\w*|system prompt|api key|clave\s+de\s+(la\s+)?api|'
+            . 'whatsapp|you are now|you must|set the status|mark (it|this|the)\b)/iu';
     $encontradas = [];
     // Frases separadas por punto + espacio (sin partir los textos entre comillas).
     foreach (preg_split('/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ])/u', normalizar_texto($fuente)) as $frase) {
@@ -238,6 +242,12 @@ function vr7_huella(array $a, int $idFuente): string
 {
     $partes = [$a['sujeto_tipo'], clave_comparacion($a['sujeto']), $a['atributo'], clave_comparacion($a['valor']), $idFuente];
     return hash('sha256', implode('|', $partes));
+}
+
+/** VR-7 en forma pura (sin base): ¿la huella ya está entre las registradas? */
+function vr7_es_duplicada(string $huella, array $huellasRegistradas): bool
+{
+    return in_array($huella, $huellasRegistradas, true);
 }
 
 function vr7_ya_registrada(PDO $pdo, string $huella, int $idFuente, array $a): bool

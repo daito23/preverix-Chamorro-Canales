@@ -32,8 +32,12 @@ const HITOS_R01 = [
     'solicitud de cotización' => '/cotizaci|rfq/u',
 ];
 
-/** Valida el texto JSON. Devuelve [plan|null, errores[]]. */
-function validar_plan_r01(string $json): array
+/**
+ * Valida el texto JSON. Devuelve [plan|null, errores[]].
+ * $buscarCita (Día 6): función que recibe un código y devuelve ['estados' => [...], 'simulado' => bool]
+ * o null. Por defecto consulta la base; las pruebas de PHPUnit pasan una tabla fija.
+ */
+function validar_plan_r01(string $json, ?callable $buscarCita = null): array
 {
     $plan = json_decode($json, true);
     if (!is_array($plan)) {
@@ -57,7 +61,7 @@ function validar_plan_r01(string $json): array
         return [null, $errores];
     }
 
-    $pdo = obtener_conexion();
+    $buscarCita ??= fn(string $c) => buscar_cita(obtener_conexion(), $c);
     $esperadas = CAMPOS_PASO;
     sort($esperadas);
     $textoAcciones = '';
@@ -103,7 +107,7 @@ function validar_plan_r01(string $json): array
         $estadosCitados = [];
         $hayDemo = false;
         foreach ($citas as $codigo) {
-            $info = buscar_cita($pdo, (string) $codigo);
+            $info = $buscarCita((string) $codigo);
             if (!$info) {
                 $errores[] = "Paso {$n}: la cita «{$codigo}» no existe en la base.";
                 continue;

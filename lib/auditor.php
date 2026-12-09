@@ -54,6 +54,20 @@ function estado_de_celda(bool $aplica, array $afirmaciones): string
     return ESTADO_SUGERIDA;
 }
 
+/**
+ * Regla de cierre en forma pura (Día 6, para PHPUnit): recibe los estados de las celdas.
+ * Si ninguna tiene vacío devuelve la frase textual; si hay vacíos, null. Nunca «cobertura total».
+ */
+function cierre_de_auditoria(array $estados): ?string
+{
+    foreach ($estados as $e) {
+        if (in_array($e, [ESTADO_SIN, ESTADO_SUGERIDA, ESTADO_PARCIAL], true)) {
+            return null;
+        }
+    }
+    return FRASE_CIERRE;
+}
+
 /** Motivo y tarea correctiva de una celda con vacío. */
 function tarea_correctiva(array $celda, string $estado): array
 {
@@ -151,7 +165,7 @@ function auditar(bool $simularCobertura = false): array
         'vacios'       => $vacios,
         'total_vacios' => count($vacios),
         // Regla de cierre: sin vacíos -> frase obligatoria; nunca «cobertura total».
-        'cierre'       => $vacios ? null : FRASE_CIERRE,
+        'cierre'       => cierre_de_auditoria(array_column($resultado, 'estado')),
     ];
 }
 

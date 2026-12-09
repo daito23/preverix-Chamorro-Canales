@@ -9,3 +9,7 @@ __pycache__/
 
 # Credenciales locales de la base (Día 3)
 app/config.php
+
+# PHPUnit (Día 6): se descarga en la máquina, no se versiona
+phpunit.phar
+.phpunit.result.cache

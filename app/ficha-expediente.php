@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ficha-expediente.php?ok=' . ($era_nuevo ? 'creado' : 'editado'));
             exit;
         } catch (PDOException $ex) {
-            $errores['base'] = 'La base de datos rechazó el guardado: ' . $ex->getMessage();
+            $errores['base'] = mensaje_error_seguro($ex);
         }
     }
 }

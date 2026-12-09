@@ -82,3 +82,10 @@ Las pruebas directas de los invariantes en phpMyAdmin están en [`database/prueb
 | Validación del plan R01 | `lib/plan-validador.php` · `validar_plan_r01()` |
 | Guardar plan aceptado | `lib/plan-validador.php` · `guardar_plan_aceptado()` |
 | Informe de n8n (≤ 1000, como dato) | `app/api/informe.php` |
+
+## Día 6 · Calidad, seguridad y demostración
+
+- **Pruebas (PHPUnit 9.6):** descargue `phpunit.phar` en la raíz (`curl -L -o phpunit.phar https://phar.phpunit.de/phpunit-9.6.phar`) y ejecute `C:\xampp\php\php.exe phpunit.phar`. Son 22 pruebas en `tests/VerificadorTest.php`, `tests/AuditorTest.php` y `tests/PlanR01Test.php`.
+- **Batería de ataques:** `tests/ataques/` (ATQ-1 a ATQ-5). Importe `database/dia6.sql` y procéselos en P5 con la fuente `DEMO-F-ATQ`.
+- **Seguridad:** [`docs/seguridad.md`](docs/seguridad.md). **Gobernanza:** [`docs/gobernanza.md`](docs/gobernanza.md). **Despliegue:** [`docs/despliegue.md`](docs/despliegue.md), con el usuario `preverix_app` (`database/usuario-app.sql`), no root.
+- **Acta de aceptación:** [`docs/acta-aceptacion.md`](docs/acta-aceptacion.md). **Bitácora:** [`docs/bitacora-dia6.md`](docs/bitacora-dia6.md).

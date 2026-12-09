@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: detalle.php?' . $destino . '&ok=1');
             exit;
         } catch (Throwable $ex) {
-            $errores['base'] = 'La base de datos rechazó la operación: ' . $ex->getMessage();
+            $errores['base'] = mensaje_error_seguro($ex);
         }
     }
 }
