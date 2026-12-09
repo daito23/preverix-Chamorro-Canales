@@ -174,6 +174,100 @@ def ver_afirmaciones(codigo: str) -> dict:
     return {"tipo": "cargo" if cargo else "persona", "sujeto": sujeto, "afirmaciones": afirmaciones}
 
 
+# ---------------------------------------------------------------------------
+# Día 5 · herramientas nuevas (también de solo lectura)
+# ---------------------------------------------------------------------------
+FRASE_CIERRE = "Sin vacíos detectados en las fuentes registradas; esto no prueba que no existan otros cargos"
+
+
+def estado_de_celda(aplica: bool, afirmaciones: list[dict]) -> str:
+    """Mismas reglas que lib/auditor.php (estado_de_celda). Código, sin IA."""
+    if not aplica:
+        return "No aplica"
+    if not afirmaciones:
+        return "Sin evidencia"
+    for a in afirmaciones:
+        if a["estado_evidencia"] in ("Confirmado por el cliente", "Corroborado por fuentes independientes") \
+                and a["estado_vigencia"] == "Vigente con evidencia":
+            return "Con evidencia del cliente"
+    for a in afirmaciones:
+        if a["estado_evidencia"] not in ("Sugerido por PREVERIX", "Pendiente o en conflicto"):
+            return "Evidencia parcial"
+    return "Solo sugerida"
+
+
+@servidor.tool()
+def ver_vacios() -> dict:
+    """Resultado del auditor de vacíos: las 9 celdas de la matriz familia × nivel con su estado,
+    y por cada celda con vacío (Sin evidencia, Solo sugerida, Evidencia parcial) el motivo y la
+    tarea correctiva. Si no hay vacíos devuelve la frase de cierre (nunca «cobertura total»).
+    Las reglas son las mismas de lib/auditor.php; el resultado oficial está en app/api/auditoria.php.
+    """
+    exp = consultar("SELECT id FROM expediente WHERE estado = 'activo' LIMIT 1")
+    if not exp:
+        return {"error": "No hay expediente activo."}
+    celdas = consultar(
+        """SELECT familia, nivel, codigo, prioridad, aplica FROM celda_matriz WHERE id_expediente = %s
+           ORDER BY FIELD(familia, 'Compras de bienes', 'Contratos', 'Materiales y almacenes'),
+                    FIELD(nivel, 'Gerencia', 'Jefatura/Superintendencia', 'Profesional')""",
+        (exp[0]["id"],),
+    )
+    resultado, vacios = [], []
+    for c in celdas:
+        afirmaciones = consultar(
+            """SELECT c.codigo_claim, c.estado_evidencia, c.estado_vigencia FROM claim c JOIN cargo k ON k.id = c.id_cargo
+                WHERE c.es_historico = 0 AND k.familia = %s AND k.nivel = %s
+               UNION
+               SELECT c.codigo_claim, c.estado_evidencia, c.estado_vigencia FROM claim c
+                 JOIN vinculo v ON v.id_persona = c.id_persona AND v.es_vigente = 1
+                 JOIN cargo k ON k.id = v.id_cargo
+                WHERE c.es_historico = 0 AND k.familia = %s AND k.nivel = %s""",
+            (c["familia"], c["nivel"], c["familia"], c["nivel"]),
+        )
+        estado = estado_de_celda(bool(c["aplica"]), afirmaciones)
+        celda = f"{c['familia']} · {c['nivel']}" + (f" ({c['codigo']})" if c["codigo"] else "")
+        fila = {"celda": celda, "estado": estado, "prioridad": c["prioridad"],
+                "afirmaciones": [a["codigo_claim"] for a in afirmaciones]}
+        if estado in ("Sin evidencia", "Solo sugerida", "Evidencia parcial"):
+            fila["motivo"] = {
+                "Sin evidencia": "Ninguna afirmación vigente apunta a un cargo de esta celda.",
+                "Solo sugerida": "Solo hay inferencias o datos en conflicto; nada verificado.",
+                "Evidencia parcial": "Hay datos de terceros o declarados, pero ninguno confirmado por el cliente y vigente.",
+            }[estado]
+            fila["tarea_correctiva"] = (
+                f"Buscar en las fuentes oficiales del cliente el cargo de {c['nivel']} de {c['familia']} "
+                "y registrar la afirmación con su fuente."
+            )
+            vacios.append(fila)
+        resultado.append(fila)
+    return {"celdas": resultado, "vacios": vacios, "total_vacios": len(vacios),
+            "cierre": None if vacios else FRASE_CIERRE}
+
+
+@servidor.tool()
+def ver_expediente() -> dict:
+    """Ficha del caso: cliente, país, oferta, ruta y objetivo del expediente activo, las seis
+    acciones R01 con su estado y canal, y el último plan aceptado (si existe)."""
+    exp = consultar("SELECT id, cliente, pais, oferta, ruta, objetivo, creado_en FROM expediente WHERE estado = 'activo' LIMIT 1")
+    if not exp:
+        return {"error": "No hay expediente activo."}
+    ficha = exp[0]
+    acciones = consultar(
+        """SELECT a.orden, a.hito, a.descripcion, a.canal, a.estado, c.codigo_claim AS afirmacion_respaldo
+             FROM accion a LEFT JOIN claim c ON c.id = a.id_claim_respaldo
+            WHERE a.id_expediente = %s ORDER BY a.orden""",
+        (ficha.pop("id"),),
+    )
+    plan = consultar("SELECT id, aceptado_en FROM plan_r01 ORDER BY id DESC LIMIT 1")
+    pasos = []
+    if plan:
+        pasos = consultar(
+            "SELECT paso, accion, cargo_o_canal, pertinencia, confianza, afirmaciones_citadas, estado "
+            "FROM plan_paso WHERE id_plan = %s ORDER BY paso", (plan[0]["id"],))
+    return {"expediente": ficha, "acciones_r01": acciones,
+            "plan_aceptado": {"aceptado_en": plan[0]["aceptado_en"], "pasos": pasos} if plan else None}
+
+
 if __name__ == "__main__":
     print("Servidor MCP PREVERIX (solo lectura) iniciado por stdio", file=sys.stderr)
     servidor.run()

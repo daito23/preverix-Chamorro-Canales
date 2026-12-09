@@ -68,7 +68,10 @@ function encabezado(string $titulo, string $activa): void
         'ficha-expediente.php' => 'P1 · Ficha de expediente',
         'directorio.php'       => 'P2 · Directorio',
         'afirmacion.php'       => 'P4 · Registrar afirmación',
-        'extraer.php'          => 'P5 · Extraer afirmaciones',
+        'extraer.php'          => 'P5 · Extraer',
+        'auditoria.php'        => 'P6 · Auditor y mapa',
+        'plan.php'             => 'P7 · Plan R01',
+        'reporte.php'          => 'Reporte R01',
     ];
     echo "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n";
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
@@ -84,5 +87,5 @@ function encabezado(string $titulo, string $activa): void
 
 function pie(): void
 {
-    echo "</main>\n<footer>PREVERIX PMV · Día 4 · La IA propone, el código decide · Los registros «Simulado» (DEMO-) son ficticios.</footer>\n</body>\n</html>";
+    echo "</main>\n<footer>PREVERIX PMV · El agente consulta y propone; la persona confirma; el código escribe · Los registros «Simulado» (DEMO-) son ficticios.</footer>\n</body>\n</html>";
 }

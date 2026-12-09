@@ -978,3 +978,17 @@ Cambios hechos al construir el motor de IA. Detalle en `docs/bitacora-dia4.md`.
 | D4-06 | Pantallas P1 a P4 | + P5 `app/extraer.php` «Extraer afirmaciones» | Documento 4, sección 4 |
 | D4-07 | Agente MCP (ADR-002) sin implementación | `mcp/servidor.py` con `buscar_cargos` y `ver_afirmaciones`, usuario `preverix_mcp` con SELECT únicamente | Documento 4, sección 5 |
 | D4-08 | Familia y nivel de un cargo nuevo elegidos a mano | Si el extractor crea un cargo, `clasificar_cargo()` asigna familia y nivel por palabras clave del título, sin IA | Un cargo exige familia y nivel (NOT NULL) |
+
+---
+
+## Enmiendas del Día 5
+
+Detalle en `docs/bitacora-dia5.md`.
+
+| # | Qué decía | Qué dice ahora | Por qué |
+|---|---|---|---|
+| D5-01 | Las acciones R01 solo existían como 6 filas fijas en `accion` | Tablas `plan_r01` (plan aceptado con su JSON) y `plan_paso` (cada paso como acción `pendiente`, con pertinencia, confianza y citas separadas) | Documento 5, 4.4: el agente propone, la persona acepta y el código guarda |
+| D5-02 | No había registro de informes automáticos | Tabla `informe` (texto ≤ 1000, origen, fecha) alimentada por `app/api/informe.php` | Flujo de n8n, nodo 5 |
+| D5-03 | El auditor era un componente del diseño sin pantalla | `lib/auditor.php` (función `estado_de_celda`, 5 estados, frase de cierre), pantalla P6 `app/auditoria.php` con el mapa y `app/api/auditoria.php` | Documento 5, sección 3 |
+| D5-04 | Agente estratega con ADR-002 | Ruta B: agente de VS Code con las 4 herramientas MCP de solo lectura (`ver_vacios` y `ver_expediente` nuevas), prompt `prompts/estratega_v1.md`, pantalla P7 `app/plan.php` «Importar plan» con validación en `lib/plan-validador.php` | Documento 5, sección 4.2 |
+| D5-05 | Reporte PDF descrito en el D0 | Pantalla `app/reporte.php` imprimible (Imprimir → Guardar como PDF) | Documento 5, 4.5 |

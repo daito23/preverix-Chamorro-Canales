@@ -3,7 +3,7 @@
 body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: #1f2933; background: #f5f7f8; font-size: 15px; line-height: 1.45; }
 .barra { display: flex; align-items: center; gap: 24px; padding: 12px 28px; background: #12343b; }
 .barra .marca { color: #fff; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
-.barra nav a { color: #c9dfe2; text-decoration: none; margin-right: 18px; padding: 4px 0; }
+.barra nav a { color: #c9dfe2; text-decoration: none; margin-right: 12px; padding: 4px 0; font-size: .9rem; }
 .barra nav a.activa, .barra nav a:hover { color: #fff; border-bottom: 2px solid #e0a43a; }
 main { max-width: 1150px; margin: 0 auto; padding: 22px 28px 40px; }
 h1 { font-size: 1.55rem; margin: 6px 0 14px; }
@@ -86,3 +86,19 @@ button.secundario, .boton.secundario { background: #e4e7eb; color: #1f2933; }
 .contador.ok { background: #e6f4ea; color: #1e6b37; }
 .contador.mal { background: #fde8e8; color: #9b1c1c; }
 details.bloque summary { cursor: pointer; }
+
+/* Día 5 · mapa y reporte */
+.mapa td { text-align: center; vertical-align: middle; height: 86px; }
+.mapa td a { color: inherit; text-decoration: none; display: block; }
+.cel-ok  { background: #d9f2e1 !important; color: #14532d; }
+.cel-par { background: #fff3cd !important; color: #7a5200; }
+.cel-sug { background: #efe7ff !important; color: #4c1d95; }
+.cel-sin { background: #fde2e2 !important; color: #8f1d1d; }
+.cel-na  { background: #eceff1 !important; color: #6b7785; font-style: italic; }
+p.advertencia { display: block; margin: 10px 0; padding: 8px 12px; font-size: 1rem; }
+@media print {
+  .barra, footer, .no-imprimir, .formulario { display: none !important; }
+  main { max-width: none; padding: 0; }
+  body { background: #fff; font-size: 11pt; }
+  .mapa td, .cel-ok, .cel-par, .cel-sug, .cel-sin, .cel-na { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

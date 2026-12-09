@@ -63,3 +63,22 @@ Requisitos: XAMPP con Apache y MySQL/MariaDB encendidos.
 Las pruebas directas de los invariantes en phpMyAdmin están en [`database/pruebas-invariantes.sql`](database/pruebas-invariantes.sql).
 
 **Datos:** la organización (Minera Las Bambas S.A.) y sus tres fuentes oficiales son reales. Todo cargo, persona o fuente con código `DEMO-` es simulado y se muestra con la etiqueta «Simulado». No hay personas reales en la base.
+
+
+## Día 5 · Agentes y orquestación (Ruta B)
+
+1. **Migración** (no borra datos): importe `database/dia5.sql` en phpMyAdmin.
+2. **Auditor y mapa:** `app/auditoria.php` (P6). JSON para n8n: `app/api/auditoria.php`.
+3. **Agente estratega:** chat de Copilot en VS Code con el servidor MCP `preverix` (cuatro herramientas de solo lectura). Las reglas están en `prompts/estratega_v1.md` y Copilot las carga desde `.github/copilot-instructions.md`. Después de cambiar `mcp/servidor.py`, reinicie el servidor (*MCP: List Servers → preverix → Restart*).
+4. **Plan R01:** pegue el JSON del agente en `app/plan.php` (P7), valídelo y pulse *Aceptar plan*.
+5. **Reporte:** `app/reporte.php` → Imprimir → Guardar como PDF en `docs/reporte-r01.pdf`.
+6. **n8n:** importe `n8n/flujo_auditoria.json` (ver [`n8n/README.md`](n8n/README.md)).
+
+| Regla | Archivo · función |
+|---|---|
+| Estado de cada celda (5 estados) | `lib/auditor.php` · `estado_de_celda()` |
+| Motivo y tarea correctiva | `lib/auditor.php` · `tarea_correctiva()` |
+| Frase de cierre | `lib/auditor.php` · `FRASE_CIERRE` y `auditar()` |
+| Validación del plan R01 | `lib/plan-validador.php` · `validar_plan_r01()` |
+| Guardar plan aceptado | `lib/plan-validador.php` · `guardar_plan_aceptado()` |
+| Informe de n8n (≤ 1000, como dato) | `app/api/informe.php` |
