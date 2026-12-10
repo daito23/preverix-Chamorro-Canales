@@ -1,0 +1,12 @@
+# PREVERIX · Protección en el hosting (Día 6, S3/S6)
+Options -Indexes
+# Nunca servir archivos ocultos (.env, .git, .gitignore…)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+# Ni archivos de configuración, SQL o pruebas
+<FilesMatch "\.(sql|md|json|xml|phar|py|txt|ini|log)$">
+    Require all denied
+</FilesMatch>
+# /preverix/ lleva a la aplicación
+RedirectMatch 302 ^/preverix/?$ /preverix/app/
