@@ -79,21 +79,34 @@ foreach ($st->fetchAll() as $p) {
 $org = $pdo->query('SELECT * FROM organizacion LIMIT 1')->fetch();
 $mostrar_org = $f_familia === '' && $f_nivel === '' && $f_ocupacion === '' && (!$filtra_claims || $claims_org);
 
-/** Insignia consolidada de un cargo: estado de mayor certeza (diseño, componente 3). */
-function insignia_consolidada(array $claims): string
+/** Estado de mayor certeza entre las afirmaciones (diseño, componente 3). */
+function mejor_estado(array $claims): ?string
 {
-    if (!$claims) {
-        return '<span class="insignia ev-sin">Sin evidencia</span>';
-    }
     $jerarquia = ['Confirmado por el cliente', 'Corroborado por fuentes independientes', 'Declarado por el profesional',
                   'Reportado por tercero', 'Validado por el usuario', 'Sugerido por PREVERIX', 'Pendiente o en conflicto'];
     $estados = array_column($claims, 'estado_evidencia');
     foreach ($jerarquia as $estado) {
         if (in_array($estado, $estados, true)) {
-            return insignia_evidencia($estado);
+            return $estado;
         }
     }
-    return '';
+    return null;
+}
+
+/** Insignia consolidada: un solo sello con el mejor estado. */
+function insignia_consolidada(array $claims): string
+{
+    $estado = mejor_estado($claims);
+    return $estado === null ? '<span class="insignia ev-sin">Sin evidencia</span>' : insignia_evidencia($estado);
+}
+
+/** Color del borde superior de la tarjeta según su mejor estado. */
+function clase_tarjeta(array $claims): string
+{
+    $estado = mejor_estado($claims);
+    if ($estado === null) { return 'sin-evidencia'; }
+    if (in_array($estado, ['Confirmado por el cliente', 'Corroborado por fuentes independientes'], true)) { return 'con-confirmado'; }
+    return $estado === 'Sugerido por PREVERIX' ? 'con-sugerido' : '';
 }
 
 function lista_claims(array $claims): void
@@ -110,100 +123,105 @@ function lista_claims(array $claims): void
     echo '</ul>';
 }
 
-encabezado('P2 · Directorio', 'directorio.php',
-    'Busca cargos y personas del cliente y ve con qué evidencia cuenta cada dato.');
+encabezado('Directorio', 'directorio.php', 'Cargos y personas del cliente, con su mejor evidencia.');
 ?>
-<form method="get" class="filtros">
-    <label>Familia
-        <select name="familia"><option value="">Todas</option>
-            <?php foreach (FAMILIAS as $v): ?><option <?= $v === $f_familia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
-        </select></label>
-    <label>Nivel
-        <select name="nivel"><option value="">Todos</option>
-            <?php foreach (NIVELES as $v): ?><option <?= $v === $f_nivel ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
-        </select></label>
-    <label>Estado de evidencia
-        <select name="evidencia"><option value="">Todos</option>
-            <?php foreach (ESTADOS_EVIDENCIA as $v): ?><option <?= $v === $f_evidencia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
-        </select></label>
-    <label>Vigencia
-        <select name="vigencia"><option value="">Todas</option>
-            <?php foreach (ESTADOS_VIGENCIA as $v): ?><option <?= $v === $f_vigencia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
-        </select></label>
-    <label>Ocupación
-        <select name="ocupacion">
-            <option value="">Todos</option>
-            <option value="sin" <?= $f_ocupacion === 'sin' ? 'selected' : '' ?>>Cargos sin titular y personas sin cargo</option>
-        </select></label>
+<form method="get" class="filtros" aria-label="Filtros">
+    <select name="familia" aria-label="Familia"><option value="">Todas las familias</option>
+        <?php foreach (FAMILIAS as $v): ?><option value="<?= e($v) ?>" <?= $v === $f_familia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+    </select>
+    <select name="nivel" aria-label="Nivel"><option value="">Todos los niveles</option>
+        <?php foreach (NIVELES as $v): ?><option value="<?= e($v) ?>" <?= $v === $f_nivel ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+    </select>
+    <select name="evidencia" aria-label="Estado de evidencia"><option value="">Toda evidencia</option>
+        <?php foreach (ESTADOS_EVIDENCIA as $v): ?><option value="<?= e($v) ?>" <?= $v === $f_evidencia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+    </select>
+    <select name="vigencia" aria-label="Vigencia"><option value="">Toda vigencia</option>
+        <?php foreach (ESTADOS_VIGENCIA as $v): ?><option value="<?= e($v) ?>" <?= $v === $f_vigencia ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+    </select>
+    <select name="ocupacion" aria-label="Ocupación">
+        <option value="">Toda ocupación</option>
+        <option value="sin" <?= $f_ocupacion === 'sin' ? 'selected' : '' ?>>Sin titular / sin cargo</option>
+    </select>
     <button type="submit">Filtrar</button>
     <a class="boton secundario" href="directorio.php">Limpiar</a>
 </form>
 
 <p class="leyenda">
-    <b>Leyenda:</b>
-    <?= insignia_evidencia('Confirmado por el cliente') ?> hecho con fuente oficial ·
-    <?= insignia_evidencia('Reportado por tercero') ?> lo dice otra fuente ·
-    <?= insignia_evidencia('Sugerido por PREVERIX') ?> ·
-    <?= insignia_evidencia('Pendiente o en conflicto') ?> ·
-    <span class="simulado">Simulado</span> registro ficticio con código DEMO-
+    <?= insignia_evidencia('Confirmado por el cliente') ?>
+    <?= insignia_evidencia('Reportado por tercero') ?>
+    <?= insignia_evidencia('Sugerido por PREVERIX') ?>
+    <?= insignia_evidencia('Pendiente o en conflicto') ?>
+    <span class="simulado">Simulado</span>
 </p>
 
 <?php if ($mostrar_org && $org): ?>
-<section class="bloque">
-    <h2>Organización <?= etiqueta_simulado(false) ?></h2>
-    <p><b><?= e($org['razon_social']) ?></b> · nombre comercial «<?= e($org['nombre_comercial']) ?>» ·
-       alias ES «<?= e($org['nombre_es']) ?>» · alias EN «<?= e($org['nombre_en']) ?>» ·
-       dominio <?= e($org['dominio_oficial']) ?> ·
-       <a href="detalle.php?tipo=organizacion&id=<?= (int) $org['id'] ?>">ver evidencia</a></p>
-    <?php lista_claims($claims_org); ?>
-</section>
+<h2>Organización</h2>
+<div class="rejilla">
+    <details class="cargo-tarjeta <?= e(clase_tarjeta($claims_org)) ?>">
+        <summary>
+            <span class="cargo-titulo"><?= e($org['razon_social']) ?> <?= etiqueta_simulado(false) ?></span>
+            <span class="cargo-area"><?= e($org['nombre_comercial']) ?> · <?= e($org['dominio_oficial']) ?></span>
+            <span class="cargo-pie"><?= insignia_consolidada($claims_org) ?><span class="ver-mas">Ver más</span></span>
+        </summary>
+        <div class="cargo-cuerpo">
+            <div class="datos-linea">
+                <span>Alias ES: <b><?= e($org['nombre_es']) ?></b></span>
+                <span>Alias EN: <b><?= e($org['nombre_en']) ?></b></span>
+            </div>
+            <?php lista_claims($claims_org); ?>
+            <p><a href="detalle.php?tipo=organizacion&id=<?= (int) $org['id'] ?>">Ver evidencia completa →</a></p>
+        </div>
+    </details>
+</div>
 <?php endif; ?>
 
-<section class="bloque">
-    <h2>Cargos</h2>
-    <?php if (!$cargos): ?><p class="vacio">Ningún cargo coincide con los filtros (eso no prueba que no exista).</p><?php endif; ?>
-    <?php foreach ($cargos as $familia => $niveles): ?>
-        <h3><?= e($familia) ?></h3>
-        <?php foreach ($niveles as $nivel => $lista): ?>
-            <h4><?= e($nivel) ?></h4>
-            <?php foreach ($lista as $k): $cc = $claims_cargo[$k['id']] ?? []; ?>
-                <article class="tarjeta">
-                    <header>
-                        <span class="codigo"><?= e($k['codigo']) ?></span>
-                        <?= etiqueta_simulado((bool) $k['es_simulado']) ?>
-                        <a href="detalle.php?tipo=cargo&id=<?= (int) $k['id'] ?>"><b><?= e($k['titulo_original']) ?></b></a>
-                        <?php if ($k['titulo_es']): ?><small>(<?= e($k['idioma']) ?> · traducción: <?= e($k['titulo_es']) ?>)</small><?php endif; ?>
-                        <?= insignia_consolidada($cc) ?>
-                    </header>
-                    <p>
-                        Titular: <?= $k['titulares'] ? e($k['titulares']) : '<span class="sin-dato">Sin titular</span>' ?>
-                        <?php if ($k['anteriores']): ?> · anteriores: <?= e($k['anteriores']) ?><?php endif; ?>
-                        · Autoridad de compra: <?= e($k['autoridad_compra']) ?>
+<?php $lista_cargos = $cargos ? array_merge(...array_map(fn ($n) => array_merge(...array_values($n)), array_values($cargos))) : []; ?>
+<h2>Cargos (<?= count($lista_cargos) ?>)</h2>
+<?php if (!$lista_cargos): ?><p class="vacio">Ningún cargo coincide con los filtros (eso no prueba que no exista).</p><?php endif; ?>
+<div class="rejilla">
+    <?php foreach ($lista_cargos as $k): $cc = $claims_cargo[$k['id']] ?? []; ?>
+        <details class="cargo-tarjeta <?= e(clase_tarjeta($cc)) ?>">
+            <summary>
+                <span class="cargo-titulo"><?= e($k['titulo_original']) ?></span>
+                <span class="cargo-area"><?= e($k['familia']) ?> · <?= e($k['nivel']) ?></span>
+                <span class="cargo-pie"><?= insignia_consolidada($cc) ?><span class="ver-mas">Ver más</span></span>
+            </summary>
+            <div class="cargo-cuerpo">
+                <div class="datos-linea">
+                    <span><span class="codigo"><?= e($k['codigo']) ?></span> <?= etiqueta_simulado((bool) $k['es_simulado']) ?></span>
+                    <?php if ($k['titulo_es']): ?><span>Traducción (<?= e($k['idioma']) ?>): <b><?= e($k['titulo_es']) ?></b></span><?php endif; ?>
+                    <span>Titular: <?= $k['titulares'] ? '<b>' . e($k['titulares']) . '</b>' : '<span class="sin-dato">Sin titular</span>' ?></span>
+                    <?php if ($k['anteriores']): ?><span>Anteriores: <?= e($k['anteriores']) ?></span><?php endif; ?>
+                    <span>Autoridad de compra: <b><?= e($k['autoridad_compra']) ?></b>
                         <?php if ($k['nivel'] === 'Gerencia' && $k['autoridad_compra'] === 'pendiente'): ?>
                             <span class="advertencia">No se supone autoridad de compra por jerarquía.</span>
-                        <?php endif; ?>
-                    </p>
-                    <?php lista_claims($cc); ?>
-                </article>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
+                        <?php endif; ?></span>
+                </div>
+                <?php lista_claims($cc); ?>
+                <p><a href="detalle.php?tipo=cargo&id=<?= (int) $k['id'] ?>">Ver evidencia completa →</a></p>
+            </div>
+        </details>
     <?php endforeach; ?>
-</section>
+</div>
 
-<section class="bloque">
-    <h2>Personas</h2>
-    <?php if (!$personas): ?><p class="vacio">Ninguna persona coincide con los filtros.</p><?php endif; ?>
-    <?php foreach ($personas as $p): ?>
-        <article class="tarjeta">
-            <header>
-                <span class="codigo"><?= e($p['codigo_demo']) ?></span>
-                <?= etiqueta_simulado((bool) $p['es_simulada']) ?>
-                <a href="detalle.php?tipo=persona&id=<?= (int) $p['id'] ?>"><b><?= e($p['nombre_display']) ?></b></a>
-                <?= insignia_consolidada($claims_persona[$p['id']] ?? []) ?>
-            </header>
-            <p>Cargo: <?= $p['cargos'] ? e($p['cargos']) : '<span class="sin-dato">Sin cargo conocido</span>' ?></p>
-            <?php lista_claims($claims_persona[$p['id']] ?? []); ?>
-        </article>
+<h2>Personas (<?= count($personas) ?>)</h2>
+<?php if (!$personas): ?><p class="vacio">Ninguna persona coincide con los filtros.</p><?php endif; ?>
+<div class="rejilla">
+    <?php foreach ($personas as $p): $cp = $claims_persona[$p['id']] ?? []; ?>
+        <details class="cargo-tarjeta <?= e(clase_tarjeta($cp)) ?>">
+            <summary>
+                <span class="cargo-titulo"><?= e($p['nombre_display']) ?></span>
+                <span class="cargo-area"><?= $p['cargos'] ? e($p['cargos']) : '<span class="sin-dato">Sin cargo conocido</span>' ?></span>
+                <span class="cargo-pie"><?= insignia_consolidada($cp) ?><span class="ver-mas">Ver más</span></span>
+            </summary>
+            <div class="cargo-cuerpo">
+                <div class="datos-linea">
+                    <span><span class="codigo"><?= e($p['codigo_demo']) ?></span> <?= etiqueta_simulado((bool) $p['es_simulada']) ?></span>
+                </div>
+                <?php lista_claims($cp); ?>
+                <p><a href="detalle.php?tipo=persona&id=<?= (int) $p['id'] ?>">Ver evidencia completa →</a></p>
+            </div>
+        </details>
     <?php endforeach; ?>
-</section>
+</div>
 <?php pie(); ?>

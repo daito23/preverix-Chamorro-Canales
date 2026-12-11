@@ -46,14 +46,12 @@ if (($_GET['ok'] ?? '') === 'creado') {
     $mensaje = 'El expediente anterior quedó cerrado. Puede crear uno nuevo.';
 }
 
-encabezado('P1 · Ficha de expediente', 'ficha-expediente.php',
-    'Define el caso: cliente, país, oferta y objetivo de la investigación.');
+encabezado('Ficha de expediente', 'ficha-expediente.php', 'Los datos básicos del caso.');
 ?>
-<p class="ayuda">
-    <?= $expediente
-        ? 'Modo edición: existe un expediente activo (creado el ' . e($expediente['creado_en']) . ').'
-        : 'Modo creación: no hay expediente activo.' ?>
-</p>
+<div class="columna-form">
+<p><span class="etiqueta<?= $expediente ? ' fuerte' : '' ?>"><?= $expediente
+        ? e('Expediente activo · creado el ' . $expediente['creado_en'])
+        : e('Sin expediente activo · cree uno') ?></span></p>
 
 <?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?></div><?php endif; ?>
 <?php if ($errores): ?>
@@ -92,9 +90,10 @@ encabezado('P1 · Ficha de expediente', 'ficha-expediente.php',
 
     <button type="submit"><?= $expediente ? 'Guardar cambios' : 'Crear expediente' ?></button>
 </form>
+</div>
 
 <?php if ($expediente): ?>
-    <h2>Matriz de investigación (sección F del D0)</h2>
+    <h2>Matriz de investigación</h2>
     <table class="tabla matriz">
         <thead><tr><th>Familia / nivel</th><?php foreach (NIVELES as $n): ?><th><?= e($n) ?></th><?php endforeach; ?></tr></thead>
         <tbody>

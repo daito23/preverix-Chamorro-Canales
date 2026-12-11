@@ -15,11 +15,13 @@ foreach ($r['celdas'] as $c) {
     $celdas[$c['familia']][$c['nivel']] = $c;
 }
 
-encabezado('Reporte R01 · PREVERIX', 'reporte.php',
-    'Resumen imprimible del expediente: ficha, mapa, vacíos y plan aceptado.');
+encabezado('Reporte R01', 'reporte.php', 'Todo el caso en una página lista para imprimir.');
 ?>
-<p class="no-imprimir"><button onclick="window.print()">Imprimir / Guardar como PDF</button>
-    <span class="ayuda">En el diálogo elija «Guardar como PDF» y guárdelo como docs/reporte-r01.pdf.</span></p>
+<p class="no-imprimir acciones"><button onclick="window.print()">Imprimir / Guardar como PDF</button></p>
+<details class="como-funciona no-imprimir">
+    <summary>¿Cómo funciona?</summary>
+    <p>En el diálogo de impresión elija «Guardar como PDF» y guárdelo como docs/reporte-r01.pdf.</p>
+</details>
 
 <p class="ayuda">Generado el <?= e(date('Y-m-d H:i')) ?>. Los registros con código DEMO- son simulados.</p>
 

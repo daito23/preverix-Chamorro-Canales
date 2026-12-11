@@ -1,4 +1,4 @@
 <?php
-// Entrada de la aplicación: lleva al directorio.
-header('Location: directorio.php');
+// Entrada de la aplicación: lleva a la portada.
+header('Location: inicio.php');
 exit;

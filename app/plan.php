@@ -33,22 +33,17 @@ if (isset($_GET['aceptado'])) {
 }
 $guardado = ultimo_plan();
 
-encabezado('P7 · Importar plan R01', 'plan.php',
-    'Pegue el plan que propone el agente: el código lo valida y usted decide si lo acepta.');
+encabezado('Plan R01', 'plan.php', 'Valida y acepta el plan que propone el agente.');
 ?>
 <details class="como-funciona">
     <summary>¿Cómo funciona?</summary>
-    <p>Ruta B: el plan lo propone el agente de Visual Studio Code (servidor MCP de solo lectura). Pegue aquí su JSON.
-    El código lo valida antes de mostrarlo: citas obligatorias, pertinencia y confianza separadas, 5 a 8 pasos y los 6 hitos de R01.</p>
-    <p>Si pasa la validación, revise la propuesta y pulse «Aceptar plan»: sus pasos se guardan como acciones «pendiente».
+    <p>Ruta B: el agente de Visual Studio Code (servidor MCP de solo lectura) propone el plan en JSON y usted lo pega aquí.
+    El código lo valida: citas obligatorias, pertinencia y confianza separadas, 5 a 8 pasos y los 6 hitos de R01.</p>
+    <p>Si pasa, revise la propuesta y pulse «Aceptar plan»: sus pasos se guardan como acciones «pendiente».
        El agente nunca escribe en la base.</p>
 </details>
 
 <?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?> <a href="reporte.php">Ver reporte R01</a></div><?php endif; ?>
-<?php if ($errores): ?>
-    <div class="aviso error"><b>Plan rechazado por la validación en código:</b>
-        <ul><?php foreach ($errores as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
-<?php endif; ?>
 
 <?php if ($plan): ?>
 <section class="bloque">
@@ -56,46 +51,57 @@ encabezado('P7 · Importar plan R01', 'plan.php',
     <?php render_pasos($plan['plan_r01']); ?>
     <p><b>Vacíos que limitan el plan:</b> <?= e(implode(' · ', $plan['vacios_que_limitan_el_plan']) ?: 'ninguno') ?></p>
     <p class="advertencia"><?= e($plan['advertencia']) ?></p>
-    <form method="post">
+    <form method="post" class="acciones">
         <input type="hidden" name="json" value="<?= e($json) ?>">
         <input type="hidden" name="accion" value="aceptar">
-        <p class="acciones">
-            <button type="submit">Aceptar plan</button>
-            <a class="boton secundario" href="plan.php">Descartar</a>
-        </p>
+        <button type="submit">Aceptar plan</button>
+        <a class="boton secundario" href="plan.php">Descartar</a>
     </form>
 </section>
 <?php endif; ?>
 
-<form method="post" class="formulario" novalidate>
-    <input type="hidden" name="accion" value="validar">
-    <label<?= $errores ? ' class="con-error"' : '' ?>>JSON del plan R01 <span class="nota-campo">copiado del chat del agente</span>
-        <textarea name="json" rows="12" class="monoespaciado"><?= e($json) ?></textarea>
-        <?php if ($errores): ?><small class="error-campo">Revise los errores indicados arriba y vuelva a validar.</small><?php endif; ?>
-    </label>
-    <button type="submit">Validar plan</button>
-</form>
+<div class="columna-form">
+    <?php if ($errores): ?>
+        <div class="aviso error">Plan rechazado por la validación en código:
+            <ul><?php foreach ($errores as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
+    <?php endif; ?>
+    <form method="post" class="formulario" novalidate>
+        <input type="hidden" name="accion" value="validar">
+        <label<?= $errores ? ' class="con-error"' : '' ?>>JSON del plan R01 <span class="nota-campo">copiado del chat del agente</span>
+            <textarea name="json" rows="10" class="monoespaciado"><?= e($json) ?></textarea>
+        </label>
+        <button type="submit">Validar plan</button>
+    </form>
+</div>
 
 <?php if ($guardado): ?>
-<h2>Último plan aceptado (<?= e($guardado['aceptado_en']) ?>)</h2>
+<h2>Último plan aceptado</h2>
+<p class="chico">Aceptado el <?= e($guardado['aceptado_en']) ?> · <?= count($guardado['pasos']) ?> pasos</p>
 <?php render_pasos($guardado['pasos'], true); ?>
-<p><a class="boton" href="reporte.php">Ver y exportar el reporte R01</a></p>
+<p class="advertencia"><b><?= e($guardado['advertencia']) ?></b></p>
+<p class="acciones"><a class="boton" href="reporte.php">Ver y exportar el reporte R01</a></p>
 <?php endif; ?>
 
 <?php
+/** Cada paso del plan como una tarjeta numerada. */
 function render_pasos(array $pasos, bool $guardados = false): void
 {
-    echo '<table class="tabla"><thead><tr><th>#</th><th>Acción</th><th>Cargo o canal</th><th>Pertinencia</th>'
-       . '<th>Confianza (estado de evidencia)</th><th>Citas</th><th>Tipo</th>' . ($guardados ? '<th>Estado</th>' : '') . '</tr></thead><tbody>';
+    echo '<ol class="pasos" style="list-style:none;padding:0">';
     foreach ($pasos as $p) {
         $citas = is_array($p['afirmaciones_citadas']) ? implode(', ', $p['afirmaciones_citadas']) : $p['afirmaciones_citadas'];
-        echo '<tr><td>' . (int) $p['paso'] . '</td><td>' . e($p['accion']) . '</td><td>' . e($p['cargo_o_canal'])
-           . ($p['simulado'] ? ' <span class="simulado">Simulado</span>' : '') . '</td>'
-           . '<td>' . e($p['pertinencia']) . '</td><td>' . insignia_evidencia($p['confianza']) . '</td>'
-           . '<td><span class="codigo">' . e($citas) . '</span></td>'
-           . '<td>' . ($p['es_verificacion'] ? '<b>Verificación</b>' : 'Acción') . '</td>'
-           . ($guardados ? '<td>' . e($p['estado']) . '</td>' : '') . '</tr>';
+        echo '<li class="paso-tarjeta' . ($p['es_verificacion'] ? ' verificacion' : '') . '">'
+           . '<span class="paso-numero">' . (int) $p['paso'] . '</span><div>'
+           . '<p class="paso-accion">' . e($p['accion']) . '</p>'
+           . '<div class="paso-meta"><span>' . e($p['cargo_o_canal'])
+           . ($p['simulado'] ? ' <span class="simulado">Simulado</span>' : '') . '</span>'
+           . '<span class="etiqueta' . ($p['es_verificacion'] ? ' fuerte' : '') . '">' . ($p['es_verificacion'] ? 'Verificación' : 'Acción') . '</span>'
+           . ($guardados ? '<span class="etiqueta">' . e($p['estado']) . '</span>' : '')
+           . '</div><div class="paso-meta" style="margin-top:8px">'
+           . '<span>Pertinencia: <b>' . e($p['pertinencia']) . '</b></span>'
+           . '<span>Confianza: ' . insignia_evidencia((string) $p['confianza']) . '</span>'
+           . '<span>Citas: <span class="codigo">' . e($citas) . '</span></span>'
+           . '</div></div></li>';
     }
-    echo '</tbody></table>';
+    echo '</ol>';
 }
 pie();

@@ -26,7 +26,7 @@ $st->execute([$id]);
 $entidad = $st->fetch();
 if (!$entidad) {
     http_response_code(404);
-    encabezado('P3 · Detalle', '');
+    encabezado('Detalle', 'directorio.php');
     echo '<p class="aviso error">No se encontró el registro.</p>';
     pie();
     exit;
@@ -48,8 +48,7 @@ foreach ($st->fetchAll() as $fila) {
 }
 
 $titulos = ['cargo' => 'Cargo', 'persona' => 'Persona', 'organizacion' => 'Organización'];
-encabezado('P3 · Detalle con evidencia · ' . $titulos[$tipo], '',
-    'Revisa cada afirmación con su fuente, sus fechas y su historial de versiones.');
+encabezado('Detalle · ' . $titulos[$tipo], 'directorio.php', 'Cada dato con su fuente, fechas y versiones.');
 ?>
 <?php if (isset($_GET['ok'])): ?><div class="aviso ok">Afirmación guardada.</div><?php endif; ?>
 <section class="bloque ficha">

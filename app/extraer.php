@@ -65,22 +65,15 @@ function nombre_tipo(string $tipo): string
     return ['declaracion_propia' => 'declaración del profesional'][$tipo] ?? $tipo;
 }
 
-encabezado('P5 · Extraer afirmaciones', 'extraer.php',
-    'Pegue el texto de una fuente: la IA propone afirmaciones y el código decide cuáles se guardan.');
+encabezado('Extraer con IA', 'extraer.php', 'La IA propone datos de un texto; el código decide cuáles entran.');
 ?>
 <details class="como-funciona">
     <summary>¿Cómo funciona?</summary>
     <p>La IA propone y el código decide. El modelo
     (<?= e(entorno('PROVEEDOR_IA', 'gemini')) ?> · prompt <b><?= e($versionPrompt) ?></b>) solo devuelve afirmaciones en JSON;
     el verificador (reglas VR-1 a VR-8, sin IA) decide qué entra y con qué estado.</p>
-    <p>Pasos: 1) registre la fuente si no aparece en la lista; 2) elíjala y pegue su texto tal cual;
-       3) pulse «Extraer afirmaciones» y revise lo aceptado y lo descartado con su motivo.</p>
 </details>
 
-<?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?></div><?php endif; ?>
-<?php if ($errores): ?>
-    <div class="aviso error"><ul><?php foreach ($errores as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
-<?php endif; ?>
 
 <?php if ($resumen): $x = $resumen['extraccion']; ?>
 <section class="bloque">
@@ -152,6 +145,12 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php',
 </section>
 <?php endif; ?>
 
+<div class="columna-form">
+<?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?></div><?php endif; ?>
+<?php if ($errores): ?>
+    <div class="aviso error">No se pudo completar:
+        <ul><?php foreach ($errores as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
+<?php endif; ?>
 <form method="post" class="formulario" novalidate>
     <input type="hidden" name="accion" value="extraer">
     <label>Fuente * <span class="nota-campo">regístrela abajo si no aparece</span>
@@ -171,7 +170,7 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php',
 </form>
 
 <details class="bloque">
-    <summary><b>Registrar una fuente nueva</b></summary>
+    <summary>＋ Registrar una fuente nueva</summary>
     <form method="post" class="formulario" novalidate>
         <input type="hidden" name="accion" value="fuente">
         <label>Código * <input type="text" name="codigo" placeholder="DEMO-F-D"></label>
@@ -191,9 +190,11 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php',
         <button type="submit">Registrar fuente</button>
     </form>
 </details>
+</div>
 
 <?php if ($historial): ?>
-<h2>Extracciones anteriores</h2>
+<details class="bloque">
+<summary>Extracciones anteriores (<?= count($historial) ?>)</summary>
 <table class="tabla">
     <thead><tr><th>#</th><th>Fecha</th><th>Fuente</th><th>Prompt</th><th>Proveedor</th><th>Propuestas</th><th>Aceptadas</th><th>Descartadas</th><th>Estado</th></tr></thead>
     <tbody>
@@ -205,5 +206,6 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php',
     <?php endforeach; ?>
     </tbody>
 </table>
+</details>
 <?php endif; ?>
 <?php pie(); ?>

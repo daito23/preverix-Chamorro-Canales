@@ -74,9 +74,9 @@ $fuentes  = $pdo->query('SELECT id, codigo, titulo, tipo, es_simulada FROM fuent
 $cargos   = $pdo->query('SELECT id, codigo, titulo_original FROM cargo ORDER BY codigo')->fetchAll();
 $personas = $pdo->query('SELECT id, codigo_demo, nombre_display FROM persona ORDER BY codigo_demo')->fetchAll();
 
-encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim'] : 'P4 · Registrar afirmación', 'afirmacion.php',
-    $corregir ? 'Corrige un dato: se guarda como versión nueva y la anterior queda en el historial.'
-              : 'Registra un dato del cliente junto con la fuente que lo respalda.');
+encabezado($corregir ? 'Corregir afirmación ' . $corregir['codigo_claim'] : 'Registrar afirmación', 'afirmacion.php',
+    $corregir ? 'Se guarda como versión nueva; la anterior queda en el historial.'
+              : 'Guarda un dato con la fuente que lo respalda.');
 ?>
 <details class="como-funciona">
     <summary>¿Cómo funciona?</summary>
@@ -86,10 +86,10 @@ encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim']
        Nunca atribuya un dato inventado a una fuente real.</p>
 </details>
 
+<div class="columna-form">
 <?php if ($corregir): ?>
-    <p class="ayuda">Está corrigiendo <b><?= e($corregir['codigo_claim']) ?> v<?= (int) $corregir['numero_version'] ?></b>.
-        Al guardar se crea la versión <?= (int) $corregir['numero_version'] + 1 ?> y la actual pasa a histórica.
-        Nada se sobrescribe (INV-6).</p>
+    <p><span class="etiqueta fuerte"><?= e($corregir['codigo_claim']) ?> v<?= (int) $corregir['numero_version'] ?>
+        → v<?= (int) $corregir['numero_version'] + 1 ?></span></p>
     <?php if ($corregir['es_historico']): ?>
         <div class="aviso error">Esta versión ya es histórica. Solo se corrige la versión vigente.</div>
     <?php endif; ?>
@@ -165,4 +165,5 @@ encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim']
 
     <button type="submit"><?= $corregir ? 'Guardar como versión nueva' : 'Registrar afirmación' ?></button>
 </form>
+</div>
 <?php pie(); ?>
