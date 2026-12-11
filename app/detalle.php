@@ -48,7 +48,8 @@ foreach ($st->fetchAll() as $fila) {
 }
 
 $titulos = ['cargo' => 'Cargo', 'persona' => 'Persona', 'organizacion' => 'Organización'];
-encabezado('P3 · Detalle con evidencia · ' . $titulos[$tipo], '');
+encabezado('P3 · Detalle con evidencia · ' . $titulos[$tipo], '',
+    'Revisa cada afirmación con su fuente, sus fechas y su historial de versiones.');
 ?>
 <?php if (isset($_GET['ok'])): ?><div class="aviso ok">Afirmación guardada.</div><?php endif; ?>
 <section class="bloque ficha">
@@ -141,6 +142,6 @@ encabezado('P3 · Detalle con evidencia · ' . $titulos[$tipo], '');
     </section>
 <?php endforeach; ?>
 
-<p><a class="boton" href="afirmacion.php?tipo=<?= e($tipo) ?>&id=<?= $id ?>">Registrar otra afirmación sobre este registro</a>
+<p class="acciones"><a class="boton" href="afirmacion.php?tipo=<?= e($tipo) ?>&id=<?= $id ?>">Registrar otra afirmación sobre este registro</a>
    <a class="boton secundario" href="directorio.php">Volver al directorio</a></p>
 <?php pie(); ?>

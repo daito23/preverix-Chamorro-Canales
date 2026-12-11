@@ -15,7 +15,8 @@ foreach ($r['celdas'] as $c) {
     $celdas[$c['familia']][$c['nivel']] = $c;
 }
 
-encabezado('Reporte R01 · PREVERIX', 'reporte.php');
+encabezado('Reporte R01 · PREVERIX', 'reporte.php',
+    'Resumen imprimible del expediente: ficha, mapa, vacíos y plan aceptado.');
 ?>
 <p class="no-imprimir"><button onclick="window.print()">Imprimir / Guardar como PDF</button>
     <span class="ayuda">En el diálogo elija «Guardar como PDF» y guárdelo como docs/reporte-r01.pdf.</span></p>
@@ -34,6 +35,13 @@ encabezado('Reporte R01 · PREVERIX', 'reporte.php');
 <?php endif; ?>
 
 <h2>2. Mapa familia × nivel</h2>
+<p class="leyenda">
+    <span class="insignia cel-ok">Con evidencia del cliente</span>
+    <span class="insignia cel-par">Evidencia parcial</span>
+    <span class="insignia cel-sug">Solo sugerida</span>
+    <span class="insignia cel-sin">Sin evidencia</span>
+    <span class="insignia cel-na">No aplica</span>
+</p>
 <table class="tabla mapa">
     <thead><tr><th>Familia / nivel</th><?php foreach (NIVELES as $n): ?><th><?= e($n) ?></th><?php endforeach; ?></tr></thead>
     <tbody>

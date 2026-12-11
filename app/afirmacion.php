@@ -74,8 +74,18 @@ $fuentes  = $pdo->query('SELECT id, codigo, titulo, tipo, es_simulada FROM fuent
 $cargos   = $pdo->query('SELECT id, codigo, titulo_original FROM cargo ORDER BY codigo')->fetchAll();
 $personas = $pdo->query('SELECT id, codigo_demo, nombre_display FROM persona ORDER BY codigo_demo')->fetchAll();
 
-encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim'] : 'P4 · Registrar afirmación', 'afirmacion.php');
+encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim'] : 'P4 · Registrar afirmación', 'afirmacion.php',
+    $corregir ? 'Corrige un dato: se guarda como versión nueva y la anterior queda en el historial.'
+              : 'Registra un dato del cliente junto con la fuente que lo respalda.');
 ?>
+<details class="como-funciona">
+    <summary>¿Cómo funciona?</summary>
+    <p>Toda afirmación necesita una fuente: sin fuente no se guarda (INV-1). Corregir nunca sobrescribe:
+       crea una versión nueva y deja la anterior como histórica (INV-6).</p>
+    <p>Regla de datos: si la afirmación es sobre un cargo o una persona simulados (DEMO-), use una fuente simulada.
+       Nunca atribuya un dato inventado a una fuente real.</p>
+</details>
+
 <?php if ($corregir): ?>
     <p class="ayuda">Está corrigiendo <b><?= e($corregir['codigo_claim']) ?> v<?= (int) $corregir['numero_version'] ?></b>.
         Al guardar se crea la versión <?= (int) $corregir['numero_version'] + 1 ?> y la actual pasa a histórica.
@@ -111,18 +121,21 @@ encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim']
                     <?php endforeach; ?>
                 </optgroup>
             </select>
+            <?php if (isset($errores['objetivo'])): ?><small class="error-campo"><?= e($errores['objetivo']) ?></small><?php endif; ?>
         </label>
     <?php endif; ?>
 
     <label<?= isset($errores['atributo']) ? ' class="con-error"' : '' ?>>Atributo *
         <input type="text" name="atributo" value="<?= e($datos['atributo']) ?>" placeholder="título, función, vínculo, canal…">
+        <?php if (isset($errores['atributo'])): ?><small class="error-campo"><?= e($errores['atributo']) ?></small><?php endif; ?>
     </label>
 
     <label<?= isset($errores['texto']) ? ' class="con-error"' : '' ?>>Valor de la afirmación *
         <textarea name="texto" rows="3"><?= e($datos['texto']) ?></textarea>
+        <?php if (isset($errores['texto'])): ?><small class="error-campo"><?= e($errores['texto']) ?></small><?php endif; ?>
     </label>
 
-    <label<?= isset($errores['id_fuente']) ? ' class="con-error"' : '' ?>>Fuente * (obligatoria, INV-1)
+    <label<?= isset($errores['id_fuente']) ? ' class="con-error"' : '' ?>>Fuente * <span class="nota-campo">obligatoria (INV-1)</span>
         <select name="id_fuente">
             <option value="">— Sin fuente —</option>
             <?php foreach ($fuentes as $f): ?>
@@ -139,6 +152,7 @@ encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim']
             <option value="">— Elija —</option>
             <?php foreach (ESTADOS_EVIDENCIA as $v): ?><option <?= $v === $datos['estado_evidencia'] ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
         </select>
+        <?php if (isset($errores['estado_evidencia'])): ?><small class="error-campo"><?= e($errores['estado_evidencia']) ?></small><?php endif; ?>
     </label>
 
     <label<?= isset($errores['estado_vigencia']) ? ' class="con-error"' : '' ?>>Vigencia *
@@ -146,10 +160,8 @@ encabezado($corregir ? 'P4 · Corregir afirmación ' . $corregir['codigo_claim']
             <option value="">— Elija —</option>
             <?php foreach (ESTADOS_VIGENCIA as $v): ?><option <?= $v === $datos['estado_vigencia'] ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
         </select>
+        <?php if (isset($errores['estado_vigencia'])): ?><small class="error-campo"><?= e($errores['estado_vigencia']) ?></small><?php endif; ?>
     </label>
-
-    <p class="ayuda">Regla de datos: si la afirmación es sobre un cargo o una persona simulados (DEMO-), use una fuente simulada.
-       Nunca atribuya un dato inventado a una fuente real.</p>
 
     <button type="submit"><?= $corregir ? 'Guardar como versión nueva' : 'Registrar afirmación' ?></button>
 </form>

@@ -110,7 +110,8 @@ function lista_claims(array $claims): void
     echo '</ul>';
 }
 
-encabezado('P2 · Directorio', 'directorio.php');
+encabezado('P2 · Directorio', 'directorio.php',
+    'Busca cargos y personas del cliente y ve con qué evidencia cuenta cada dato.');
 ?>
 <form method="get" class="filtros">
     <label>Familia
@@ -139,9 +140,12 @@ encabezado('P2 · Directorio', 'directorio.php');
 </form>
 
 <p class="leyenda">
-    Leyenda: <?= insignia_evidencia('Confirmado por el cliente') ?> es un hecho con fuente oficial ·
-    <?= insignia_evidencia('Sugerido por PREVERIX') ?> es una inferencia ·
-    <span class="simulado">Simulado</span> = registro ficticio con código DEMO-.
+    <b>Leyenda:</b>
+    <?= insignia_evidencia('Confirmado por el cliente') ?> hecho con fuente oficial ·
+    <?= insignia_evidencia('Reportado por tercero') ?> lo dice otra fuente ·
+    <?= insignia_evidencia('Sugerido por PREVERIX') ?> ·
+    <?= insignia_evidencia('Pendiente o en conflicto') ?> ·
+    <span class="simulado">Simulado</span> registro ficticio con código DEMO-
 </p>
 
 <?php if ($mostrar_org && $org): ?>

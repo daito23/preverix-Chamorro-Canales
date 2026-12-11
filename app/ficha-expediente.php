@@ -46,7 +46,8 @@ if (($_GET['ok'] ?? '') === 'creado') {
     $mensaje = 'El expediente anterior quedó cerrado. Puede crear uno nuevo.';
 }
 
-encabezado('P1 · Ficha de expediente', 'ficha-expediente.php');
+encabezado('P1 · Ficha de expediente', 'ficha-expediente.php',
+    'Define el caso: cliente, país, oferta y objetivo de la investigación.');
 ?>
 <p class="ayuda">
     <?= $expediente

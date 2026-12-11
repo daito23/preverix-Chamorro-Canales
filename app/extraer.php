@@ -65,11 +65,17 @@ function nombre_tipo(string $tipo): string
     return ['declaracion_propia' => 'declaración del profesional'][$tipo] ?? $tipo;
 }
 
-encabezado('P5 · Extraer afirmaciones', 'extraer.php');
+encabezado('P5 · Extraer afirmaciones', 'extraer.php',
+    'Pegue el texto de una fuente: la IA propone afirmaciones y el código decide cuáles se guardan.');
 ?>
-<p class="ayuda">La IA propone y el código decide. El modelo
+<details class="como-funciona">
+    <summary>¿Cómo funciona?</summary>
+    <p>La IA propone y el código decide. El modelo
     (<?= e(entorno('PROVEEDOR_IA', 'gemini')) ?> · prompt <b><?= e($versionPrompt) ?></b>) solo devuelve afirmaciones en JSON;
     el verificador (reglas VR-1 a VR-8, sin IA) decide qué entra y con qué estado.</p>
+    <p>Pasos: 1) registre la fuente si no aparece en la lista; 2) elíjala y pegue su texto tal cual;
+       3) pulse «Extraer afirmaciones» y revise lo aceptado y lo descartado con su motivo.</p>
+</details>
 
 <?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?></div><?php endif; ?>
 <?php if ($errores): ?>
@@ -142,13 +148,13 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php');
         </tbody>
     </table>
     <?php endif; ?>
-    <p><a class="boton" href="directorio.php">Ver en el directorio</a> <a class="boton secundario" href="extraer.php">Nueva extracción</a></p>
+    <p class="acciones"><a class="boton" href="directorio.php">Ver en el directorio</a> <a class="boton secundario" href="extraer.php">Nueva extracción</a></p>
 </section>
 <?php endif; ?>
 
 <form method="post" class="formulario" novalidate>
     <input type="hidden" name="accion" value="extraer">
-    <label>Fuente * (regístrela primero si no aparece)
+    <label>Fuente * <span class="nota-campo">regístrela abajo si no aparece</span>
         <select name="id_fuente">
             <option value="">— Elija —</option>
             <?php foreach ($fuentes as $f): ?>
@@ -158,7 +164,7 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php');
             <?php endforeach; ?>
         </select>
     </label>
-    <label>Texto de la fuente * (péguelo tal cual)
+    <label>Texto de la fuente * <span class="nota-campo">péguelo tal cual</span>
         <textarea name="texto" rows="7"><?= e($_POST['texto'] ?? '') ?></textarea>
     </label>
     <button type="submit">Extraer afirmaciones</button>
@@ -170,7 +176,7 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php');
         <input type="hidden" name="accion" value="fuente">
         <label>Código * <input type="text" name="codigo" placeholder="DEMO-F-D"></label>
         <label>Título * <input type="text" name="titulo"></label>
-        <label>Enlace (obligatorio si la fuente es real) <input type="text" name="url"></label>
+        <label>Enlace <span class="nota-campo">obligatorio si la fuente es real</span> <input type="text" name="url"></label>
         <label>Tipo de fuente *
             <select name="tipo">
                 <option value="">— Elija —</option>
@@ -180,8 +186,8 @@ encabezado('P5 · Extraer afirmaciones', 'extraer.php');
                 <option value="otro">Otro</option>
             </select>
         </label>
-        <label>Fecha del dato (vacía si la fuente no la tiene) <input type="date" name="fecha_dato"></label>
-        <label><span><input type="checkbox" name="es_simulada" checked> Fuente simulada (código DEMO-)</span></label>
+        <label>Fecha del dato <span class="nota-campo">déjela vacía si la fuente no la tiene</span> <input type="date" name="fecha_dato"></label>
+        <label class="casilla"><input type="checkbox" name="es_simulada" checked> Fuente simulada (código DEMO-)</label>
         <button type="submit">Registrar fuente</button>
     </form>
 </details>

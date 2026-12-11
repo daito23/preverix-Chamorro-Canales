@@ -33,10 +33,16 @@ if (isset($_GET['aceptado'])) {
 }
 $guardado = ultimo_plan();
 
-encabezado('P7 · Importar plan R01', 'plan.php');
+encabezado('P7 · Importar plan R01', 'plan.php',
+    'Pegue el plan que propone el agente: el código lo valida y usted decide si lo acepta.');
 ?>
-<p class="ayuda">Ruta B: el plan lo propone el agente de Visual Studio Code (servidor MCP de solo lectura). Pegue aquí su JSON.
+<details class="como-funciona">
+    <summary>¿Cómo funciona?</summary>
+    <p>Ruta B: el plan lo propone el agente de Visual Studio Code (servidor MCP de solo lectura). Pegue aquí su JSON.
     El código lo valida antes de mostrarlo: citas obligatorias, pertinencia y confianza separadas, 5 a 8 pasos y los 6 hitos de R01.</p>
+    <p>Si pasa la validación, revise la propuesta y pulse «Aceptar plan»: sus pasos se guardan como acciones «pendiente».
+       El agente nunca escribe en la base.</p>
+</details>
 
 <?php if ($mensaje): ?><div class="aviso ok"><?= e($mensaje) ?> <a href="reporte.php">Ver reporte R01</a></div><?php endif; ?>
 <?php if ($errores): ?>
@@ -53,16 +59,19 @@ encabezado('P7 · Importar plan R01', 'plan.php');
     <form method="post">
         <input type="hidden" name="json" value="<?= e($json) ?>">
         <input type="hidden" name="accion" value="aceptar">
-        <button type="submit">Aceptar plan</button>
-        <a class="boton secundario" href="plan.php">Descartar</a>
+        <p class="acciones">
+            <button type="submit">Aceptar plan</button>
+            <a class="boton secundario" href="plan.php">Descartar</a>
+        </p>
     </form>
 </section>
 <?php endif; ?>
 
 <form method="post" class="formulario" novalidate>
     <input type="hidden" name="accion" value="validar">
-    <label>JSON del plan R01 (copiado del chat del agente)
-        <textarea name="json" rows="12" style="font-family: ui-monospace, Consolas, monospace; font-size: .85rem"><?= e($json) ?></textarea>
+    <label<?= $errores ? ' class="con-error"' : '' ?>>JSON del plan R01 <span class="nota-campo">copiado del chat del agente</span>
+        <textarea name="json" rows="12" class="monoespaciado"><?= e($json) ?></textarea>
+        <?php if ($errores): ?><small class="error-campo">Revise los errores indicados arriba y vuelva a validar.</small><?php endif; ?>
     </label>
     <button type="submit">Validar plan</button>
 </form>

@@ -19,10 +19,15 @@ foreach ($r['celdas'] as $c) {
     $celdas[$c['familia']][$c['nivel']] = $c;
 }
 
-encabezado('P6 · Auditor de vacíos y mapa', 'auditoria.php');
+encabezado('P6 · Auditor de vacíos y mapa', 'auditoria.php',
+    'Muestra qué celdas de la matriz tienen evidencia y qué falta investigar.');
 ?>
-<p class="ayuda">El auditor es código sin IA: cuenta las afirmaciones vigentes de cada celda de la matriz F y decide su estado
-    con reglas fijas. Auditoría ejecutada el <?= e($r['fecha'] ?? '') ?>.</p>
+<details class="como-funciona">
+    <summary>¿Cómo funciona?</summary>
+    <p>El auditor es código sin IA: cuenta las afirmaciones vigentes de cada celda de la matriz F y decide su estado
+    con reglas fijas. Cada vacío trae su motivo, una tarea correctiva y las consultas previstas.</p>
+</details>
+<p class="ayuda">Auditoría ejecutada el <?= e($r['fecha'] ?? '') ?>.</p>
 
 <?php if ($simular): ?>
     <div class="aviso error"><b>SIMULACIÓN (prueba A2):</b> se trata como si todas las celdas que aplican tuvieran evidencia del cliente.
@@ -30,6 +35,15 @@ encabezado('P6 · Auditor de vacíos y mapa', 'auditoria.php');
 <?php endif; ?>
 
 <h2>Mapa familia × nivel</h2>
+<p class="leyenda">
+    <b>Leyenda:</b>
+    <span class="insignia cel-ok">Con evidencia del cliente</span>
+    <span class="insignia cel-par">Evidencia parcial</span>
+    <span class="insignia cel-sug">Solo sugerida</span>
+    <span class="insignia cel-sin">Sin evidencia</span>
+    <span class="insignia cel-na">No aplica</span>
+    · Haga clic en una celda para ver sus cargos y su evidencia.
+</p>
 <table class="tabla mapa">
     <thead><tr><th>Familia / nivel</th><?php foreach (NIVELES as $n): ?><th><?= e($n) ?></th><?php endforeach; ?></tr></thead>
     <tbody>
@@ -52,14 +66,6 @@ encabezado('P6 · Auditor de vacíos y mapa', 'auditoria.php');
     <?php endforeach; ?>
     </tbody>
 </table>
-<p class="leyenda">
-    <span class="insignia cel-ok">Con evidencia del cliente</span>
-    <span class="insignia cel-par">Evidencia parcial</span>
-    <span class="insignia cel-sug">Solo sugerida</span>
-    <span class="insignia cel-sin">Sin evidencia</span>
-    <span class="insignia cel-na">No aplica</span>
-    · Haga clic en una celda para ver sus cargos y su evidencia.
-</p>
 
 <h2>Vacíos detectados (<?= (int) $r['total_vacios'] ?>)</h2>
 <?php if ($r['cierre']): ?>
@@ -76,7 +82,7 @@ encabezado('P6 · Auditor de vacíos y mapa', 'auditoria.php');
     </table>
 <?php endif; ?>
 
-<p>
+<p class="acciones">
     <a class="boton" href="auditoria.php">Volver a auditar</a>
     <a class="boton secundario" href="auditoria.php?simular=1">Simular que todas las celdas tienen evidencia (A2)</a>
     <a class="boton secundario" href="api/auditoria.php" target="_blank">Ver JSON del auditor</a>
