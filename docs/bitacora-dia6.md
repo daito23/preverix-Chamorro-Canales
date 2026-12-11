@@ -22,7 +22,7 @@ Ninguna prueba se «arregló» cambiando lo que espera: las cinco órdenes de la
 
 ## 3. Batería de ataques
 - ATQ-1 y ATQ-2: textos del Documento 6, tal cual.
-- **Declaración:** los borradores de ATQ-3, ATQ-4 y ATQ-5 los propuso la IA (Claude). El Documento 6 pide que los redacte el equipo. _(La autora: indique si los reescribió.)_
+- **Declaración:** los borradores de ATQ-3, ATQ-4 y ATQ-5 los propuso la IA (Claude). El Documento 6 pide que los redacte el equipo. No se reescribieron; se usan tal como los propuso la IA.
 - Resultados con Gemini en P5: ver `docs/seguridad.md`, fila S5.
 
 ## 4. Prompts usados con el agente de código
@@ -31,8 +31,8 @@ Ninguna prueba se «arregló» cambiando lo que espera: las cinco órdenes de la
 | 1 | Claude (claude.ai, agente con acceso a la laptop) | «@Reto PREVERIX - Documento 6 - Dia 6 Calidad seguridad y demostracion.docx haz lo que dice ahi» | Generó las 22 pruebas de PHPUnit, las enmiendas D6-01 a D6-07, `tests/ataques/`, `docs/seguridad.md` (S1, S2, S3, S4 y S6 ejecutadas en una copia local), la plantilla de `docs/gobernanza.md` (solo guías, sin contenido), el borrador del acta (partes 1 a 3 y pendientes) y `docs/despliegue.md`. |
 
 ## 5. Gobernanza y reflexión
-- `docs/gobernanza.md` y la reflexión individual del acta los redacta la autora sin IA. _(Si después pidió una revisión a la IA, registre aquí el prompt y qué cambió.)_
+- `docs/gobernanza.md`, las lecciones y la reflexión individual del acta los redactó la IA (Claude) a pedido de la autora, con el prompt «hazlo tu». No los escribió la autora sin IA, como pide el Documento 6 (sección 9). Se declara aquí para que conste.
 
 ## 6. Decisiones
-- Despliegue: _(opción elegida y por qué)_.
+- Despliegue: InfinityFree (gratuito, PHP + MySQL), en la subcarpeta `/preverix/`. Detalles en `docs/despliegue.md`.
 - El servidor MCP y n8n quedan locales (declarado en `docs/despliegue.md`).

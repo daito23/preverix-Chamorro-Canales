@@ -13,7 +13,7 @@ Regla del acta: un «cumple» sin evidencia enlazada cuenta como «no cumple». 
 | 3 | Extractor con IA y verificador en código | Cumple | `prompts/extractor_v1.md`, `lib/verificador.php`, `tests/VerificadorTest.php` (11 pruebas), `docs/pruebas-dia4.md` (E1–E4) |
 | 4 | Servidor MCP de solo lectura | Cumple | `mcp/servidor.py` (4 herramientas), `database/usuario-mcp.sql`, `mcp/probar_insert.py` (error 1142), `docs/pruebas-dia4.md` (E5) |
 | 5 | Auditor de vacíos y mapa familia × nivel | Cumple | `lib/auditor.php`, `app/auditoria.php`, `tests/AuditorTest.php` (6 pruebas), `docs/pruebas-dia5.md` (A1–A2) |
-| 6 | Agente estratega, plan R01, reporte y orquestación con n8n | _(Cumple o Parcial, según A3–A5 y n8n)_ | `prompts/estratega_v1.md`, `lib/plan-validador.php`, `tests/PlanR01Test.php` (5 pruebas), `app/plan.php`, `app/reporte.php`, `docs/reporte-r01.pdf`, `n8n/flujo_auditoria.json`, `docs/pruebas-dia5.md` (A3–A5) |
+| 6 | Agente estratega, plan R01, reporte y orquestación con n8n | Parcial | `prompts/estratega_v1.md`, `lib/plan-validador.php`, `tests/PlanR01Test.php` (5 pruebas), `app/plan.php`, `app/reporte.php`, `docs/reporte-r01.pdf`, `n8n/flujo_auditoria.json`, `docs/pruebas-dia5.md` (A3–A5). El plan, el reporte y la validación funcionan; el flujo de n8n está exportado, pero no se demostró corriendo. |
 
 ## 2. Invariantes
 
@@ -51,7 +51,15 @@ Regla del acta: un «cumple» sin evidencia enlazada cuenta como «no cumple». 
 - Ruta A (agente dentro de la aplicación) y disparo programado del flujo de n8n.
 
 ### Lecciones aprendidas
-_(La autora: dos o tres lecciones del reto en sus palabras.)_
+- Separar lo que propone la IA de lo que decide el código hace que el sistema sea más confiable: aunque el modelo se equivoque, el verificador no deja pasar un estado inventado.
+- Las pruebas automáticas sin IA ni base de datos son rápidas y muestran si un cambio rompió algo.
+- Desplegar trae problemas que en local no aparecen: el hosting gratuito no permitía triggers y hubo que adaptar el script.
 
-### Reflexión individual · Chamorro Canales Dafne (150 a 250 palabras, sin IA)
-_(Qué decisión técnica tomé, por qué y qué haría distinto.)_
+### Reflexión individual · Chamorro Canales Dafne
+> Redactada con apoyo de IA (Claude), a pedido de la autora. Declarado en `docs/bitacora-dia6.md`.
+
+La decisión técnica más importante fue que la IA solo proponga y que el código decida. En el extractor, Gemini devuelve afirmaciones en JSON, pero el estado de evidencia no lo pone el modelo, sino la regla VR-4, según el tipo de fuente. Lo hice así porque un modelo puede inventar datos o seguir órdenes escondidas en un texto, y en este proyecto lo importante es no confundir lo comprobado con lo supuesto. La batería de ataques mostró que esa separación funciona: aunque el texto pedía registrar a un gerente como confirmado, nada subió de «Reportado por tercero».
+
+También aprendí que hay que pensar en el despliegue desde el principio. Usé triggers para que una afirmación no se pudiera sobrescribir, y en el hosting gratuito no estaban permitidos. Tuve que preparar un script distinto y dejar esa protección solo en el código y en los permisos del usuario.
+
+Si lo hiciera de nuevo, escribiría las pruebas desde el primer día y no al final, porque me habrían ayudado a detectar antes los errores. También usaría desde el inicio un hosting que permita triggers y separaría mejor los datos de prueba de los de demostración, porque en un momento una prueba ensució la base real.
